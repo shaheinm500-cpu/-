@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNzQzOTA2MTg1NzE5NTc3Mzg3MCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Q3YWE5ODkxNTY4YTQxM2FfaW5kZXguaHRtbC0xMzgifSwiZXhwIjoxNzk2MDU5MjY3LCJpYXQiOjE3OTYwNTU2NjcsImFsZyI6IlJTMjU2In0.kfxj76cLkoQIY-m6-CpvLkckSfkMknS99EJ6KXncduXXtoz2bZdezoG4ljw7m5fuA9f-sxZziVSh-GJY1CH87sBcYnQrwUO4H6trgYRpfcte7fyhyxSrDQG8bV8ne5aaVKZYfYOgfaKD1JVt9uT7MzNwcRT0iLuXLwDZlUhUT9qgoojKTE_nq90X5uAAEANDbwbqUY8eXfiRFvaqpq3J_sXaSWRtR_6BBLAj_vN0KRLJhTU6wP5likMxljAYCha2Ks8y1fR7N91IyPwHkYP8yyj7UjIoWp-CntHkdZMyRCoq6lYQEP8SlQmJpiq8v7TH7kJijdu6wP7vxKRQoodAzg","c_d7aa9891568a413a_index.html-138")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاكي البيولوجي التفاعلي للجهاز الهضمي | رحلة الهضم الإنزيمي</title>
+    <!-- تحميل خط القاهرة للتصميم العربي العلمي الأنيق -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&amp;display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة Tailwind CSS للتنسيق المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        bio: {
+                            bg: '#060d14',
+                            card: 'rgba(13, 27, 42, 0.72)',
+                            border: 'rgba(56, 189, 248, 0.22)',
+                            cyan: '#00f5d4',
+                            teal: '#00bbf9',
+                            pink: '#f15bb5',
+                            amber: '#fee440',
+                            purple: '#9b5de5',
+                            emerald: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تنسيقات مخصصة للتصميم البيولوجي والتأثيرات الحيوية */
+        body {
+            background-color: #050b11;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(0, 245, 212, 0.08) 0%, transparent 35%),
+                radial-gradient(circle at 85% 75%, rgba(241, 91, 181, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(15, 32, 52, 0.9) 0%, #050b11 100%);
+            color: #e2e8f0;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* خلفية شبكية خلوية دقيقة */
+        .cellular-grid {
+            background-size: 36px 36px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 245, 212, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 245, 212, 0.03) 1px, transparent 1px);
+        }
+
+        /* تأثير الزجاج المصنفر الحيوي */
+        .bio-glass {
+            background: rgba(11, 23, 36, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        /* توهج الأعضاء التفاعلية في الرسم التشريحي */
+        .organ-group {
+            cursor: pointer;
+            transition: filter 0.35s ease, transform 0.35s ease;
+        }
+
+        .organ-group:hover {
+            filter: drop-shadow(0 0 12px rgba(0, 245, 212, 0.6));
+        }
+
+        .organ-active {
+            filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.95)) !important;
+        }
+
+        /* نبض حيوي للغدد والأعضاء النشطة */
+        @keyframes bioPulse {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.015); }
+        }
+
+        .pulse-organ {
+            animation: bioPulse 2.2s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        /* حركة الموجات الدودية في المريء والأمعاء */
+        @keyframes peristalsisFlow {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .peristalsis-wave {
+            animation: peristalsisFlow 1.2s linear infinite;
+        }
+
+        /* شريط مقياس الأس الهيدروجيني المتدرج 1-14 */
+        .ph-spectrum-bar {
+            background: linear-gradient(to left, 
+                #ef4444 0%,     /* pH 1-2 حمضي قوي */
+                #f97316 20%,    /* pH 3-4 حمضي */
+                #eab308 35%,    /* pH 5-6 حمضي خفيف */
+                #10b981 50%,    /* pH 7 متعادل */
+                #06b6d4 65%,    /* pH 8-9 قلوي خفيف */
+                #3b82f6 82%,    /* pH 10-11 قلوي */
+                #8b5cf6 100%    /* pH 12-14 قلوي قوي */
+            );
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 13, 20, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 245, 212, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 245, 212, 0.6);
+        }
+
+        /* تنسيق منزلقات تخصيص الوجبة */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #00f5d4;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(0, 245, 212, 0.8);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 999px;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Cairo, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-top-1\.5{top:-0.375rem}.bottom-1{bottom:0.25rem}.left-2{left:0.5rem}.right-2{right:0.5rem}.top-0{top:0px}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.order-1{order:1}.order-2{order:2}.order-3{order:3}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.aspect-\[3\/4\]{aspect-ratio:3/4}.h-10{height:2.5rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-full{height:100%}.max-h-\[220px\]{max-height:220px}.max-h-\[85vh\]{max-height:85vh}.min-h-screen{min-height:100vh}.w-0{width:0px}.w-10{width:2.5rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-7xl{max-width:80rem}.max-w-\[440px\]{max-width:440px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-2\.5{gap:0.625rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-l-full{border-top-left-radius:9999px;border-bottom-left-radius:9999px}.rounded-r-full{border-top-right-radius:9999px;border-bottom-right-radius:9999px}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-r-4{border-right-width:4px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-cyan-400\/30{border-color:rgb(34 211 238 / 0.3)}.border-cyan-400\/40{border-color:rgb(34 211 238 / 0.4)}.border-cyan-500\/20{border-color:rgb(6 182 212 / 0.2)}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-emerald-400\/40{border-color:rgb(52 211 153 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-purple-400\/30{border-color:rgb(192 132 252 / 0.3)}.border-purple-400\/40{border-color:rgb(192 132 252 / 0.4)}.border-purple-500\/30{border-color:rgb(168 85 247 / 0.3)}.border-rose-400\/30{border-color:rgb(251 113 133 / 0.3)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-slate-600\/50{border-color:rgb(71 85 105 / 0.5)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/60{border-color:rgb(30 41 59 / 0.6)}.border-slate-950{--tw-border-opacity:1;border-color:rgb(2 6 23 / var(--tw-border-opacity, 1))}.border-yellow-500\/30{border-color:rgb(234 179 8 / 0.3)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-r-cyan-400{--tw-border-opacity:1;border-right-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.border-t-amber-400\/60{border-top-color:rgb(251 191 36 / 0.6)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/10{background-color:rgb(6 182 212 / 0.1)}.bg-cyan-500\/15{background-color:rgb(6 182 212 / 0.15)}.bg-cyan-950{--tw-bg-opacity:1;background-color:rgb(8 51 68 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-purple-500\/20{background-color:rgb(168 85 247 / 0.2)}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/70{background-color:rgb(15 23 42 / 0.7)}.bg-slate-900\/75{background-color:rgb(15 23 42 / 0.75)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950\/75{background-color:rgb(2 6 23 / 0.75)}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-300{--tw-bg-opacity:1;background-color:rgb(253 224 71 / var(--tw-bg-opacity, 1))}.bg-yellow-500\/20{background-color:rgb(234 179 8 / 0.2)}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-cyan-950\/40{background-color:rgb(8 51 68 / 0.4)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.from-cyan-300{--tw-gradient-from:#67e8f9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(103 232 249 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-950\/60{--tw-gradient-from:rgb(8 51 68 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(8 51 68 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400\/20{--tw-gradient-from:rgb(52 211 153 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-emerald-300{--tw-gradient-to:rgb(110 231 183 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #6ee7b7 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-emerald-400{--tw-gradient-to:rgb(52 211 153 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #34d399 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-cyan-500\/20{--tw-gradient-to:rgb(6 182 212 / 0.2) var(--tw-gradient-to-position)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.to-purple-500{--tw-gradient-to:#a855f7 var(--tw-gradient-to-position)}.to-slate-900\/80{--tw-gradient-to:rgb(15 23 42 / 0.8) var(--tw-gradient-to-position)}.to-teal-200{--tw-gradient-to:#99f6e4 var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-0\.5{padding:0.125rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pb-3{padding-bottom:0.75rem}.pr-1{padding-right:0.25rem}.pt-2\.5{padding-top:0.625rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10\.5px\]{font-size:10.5px}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-wider{letter-spacing:0.05em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-purple-200{--tw-text-opacity:1;color:rgb(233 213 255 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-white\/90{color:rgb(255 255 255 / 0.9)}.shadow-\[0_0_10px_\#fff\]{--tw-shadow:0 0 10px #fff;--tw-shadow-colored:0 0 10px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_15px_rgba\(0\2c 245\2c 212\2c 0\.25\)\]{--tw-shadow:0 0 15px rgba(0,245,212,0.25);--tw-shadow-colored:0 0 15px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_20px_rgba\(0\2c 245\2c 212\2c 0\.35\)\]{--tw-shadow:0 0 20px rgba(0,245,212,0.35);--tw-shadow-colored:0 0 20px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_12px_rgba\(0\2c 245\2c 212\2c 0\.2\)\]{--tw-shadow:0 0 12px rgba(0,245,212,0.2);--tw-shadow-colored:0 0 12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow-\[0_0_28px_rgba\(0\2c 245\2c 212\2c 0\.14\)\]{--tw-drop-shadow:drop-shadow(0 0 28px rgba(0,245,212,0.14));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.hover\:bg-cyan-500\/20:hover{background-color:rgb(6 182 212 / 0.2)}.hover\:bg-emerald-500\/25:hover{background-color:rgb(16 185 129 / 0.25)}.hover\:bg-emerald-500\/30:hover{background-color:rgb(16 185 129 / 0.3)}.hover\:bg-purple-500\/30:hover{background-color:rgb(168 85 247 / 0.3)}.hover\:bg-rose-500\/20:hover{background-color:rgb(244 63 94 / 0.2)}.hover\:bg-rose-500\/25:hover{background-color:rgb(244 63 94 / 0.25)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800\/90:hover{background-color:rgb(30 41 59 / 0.9)}.hover\:from-cyan-400:hover{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-emerald-400:hover{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.hover\:text-emerald-200:hover{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.hover\:text-rose-300:hover{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:gap-5{gap:1.25rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 1024px){.lg\:col-span-3{grid-column:span 3 / span 3}.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="cellular-grid min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="bio-glass sticky top-0 z-40 border-b border-cyan-500/20 px-4 py-3 sm:px-6">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400/20 to-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,245,212,0.25)]">
+                    <svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-1.5 2.5-4 3.5-4 6.5a4 4 0 008 0c0-3-2.5-4-4-6.5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 14c-2.5 1-3.5 3.5-2 5.5s4.5 1.5 6-.5c1.5 2 4.5 2.5 6 .5s.5-4.5-2-5.5"></path>
+                        <circle cx="12" cy="10" r="1.2" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-l from-cyan-300 via-emerald-300 to-teal-200 bg-clip-text text-transparent">
+                        المحاكي التشريحي والإنزيمي للجهاز الهضمي
+                    </h1>
+                    <p class="text-xs text-slate-400">تتبع رحلة الغذاء، تأثير الإنزيمات، وتغيرات درجة الحموضة (pH 1–14) بواقعية تشريحية</p>
+                </div>
+            </div>
+
+            <!-- أزرار الحالة والتحميل لـ GitHub -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="px-3 py-1.5 rounded-full bg-slate-900/90 border border-cyan-500/30 flex items-center gap-2">
+                    <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span id="simStatusText" class="font-semibold text-cyan-200">جاهز لاستقبال الطعام</span>
+                </div>
+                <button id="btnInfoModal" class="px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 transition font-semibold">
+                    🧬 دليل الإنزيمات
+                </button>
+                <button id="btnDownloadHtml" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 transition font-bold flex items-center gap-1" title="تحميل ملف index.html لرفعه مباشرة على GitHub Pages">
+                    <span>⬇</span>
+                    <span>تحميل index.html</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي (3 أعمدة متجاوبة) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+        <!-- العمود الأيمن (3 أعمدة): اختيار الطعام + بطاقة التحليل الغذائي التفصيلية -->
+        <section class="lg:col-span-3 flex flex-col gap-4 order-1">
+            <!-- بطاقة اختيار الوجبة -->
+            <div class="bio-glass rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-cyan-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                        1. أدخل نوع الطعام
+                    </h2>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/20">6 وجبات + مختبر</span>
+                </div>
+
+                <!-- قائمة الأطعمة الجاهزة -->
+                <div id="foodPresetsGrid" class="grid grid-cols-1 gap-2 mb-3"><button id="food-btn-bread" class="food-preset-btn w-full text-right p-2 rounded-xl border transition flex items-center justify-between gap-2 hover:bg-slate-800/90 border-cyan-400 bg-cyan-950/40 shadow-[0_0_12px_rgba(0,245,212,0.2)]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🍞</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-100">خبز أبيض ونشويات</div>
+                            <div class="text-[10px] text-slate-400">
+                                كربوهيدرات 72% • بروتين 12% • دهون 6%
+                            </div>
+                        </div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#fbbf24"></span>
+                </button><button id="food-btn-steak" class="food-preset-btn w-full text-right p-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-900/70 hover:bg-slate-800/90 border-slate-700/70">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🥩</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-100">شريحة لحم مشوي</div>
+                            <div class="text-[10px] text-slate-400">
+                                كربوهيدرات 2% • بروتين 62% • دهون 32%
+                            </div>
+                        </div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#f43f5e"></span>
+                </button><button id="food-btn-olive_oil" class="food-preset-btn w-full text-right p-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-900/70 hover:bg-slate-800/90 border-slate-700/70">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🫒</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-100">زيت زيتون وزبدة طبيعية</div>
+                            <div class="text-[10px] text-slate-400">
+                                كربوهيدرات 0% • بروتين 2% • دهون 96%
+                            </div>
+                        </div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#fde047"></span>
+                </button><button id="food-btn-milk" class="food-preset-btn w-full text-right p-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-900/70 hover:bg-slate-800/90 border-slate-700/70">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🥛</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-100">كوب حليب كامل الدسم</div>
+                            <div class="text-[10px] text-slate-400">
+                                كربوهيدرات 38% • بروتين 28% • دهون 32%
+                            </div>
+                        </div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#e0f2fe"></span>
+                </button><button id="food-btn-apple" class="food-preset-btn w-full text-right p-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-900/70 hover:bg-slate-800/90 border-slate-700/70">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🍎</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-100">تفاحة طازجة وخضروات</div>
+                            <div class="text-[10px] text-slate-400">
+                                كربوهيدرات 45% • بروتين 3% • دهون 2%
+                            </div>
+                        </div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#4ade80"></span>
+                </button><button id="food-btn-burger" class="food-preset-btn w-full text-right p-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-900/70 hover:bg-slate-800/90 border-slate-700/70">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🍔</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-100">وجبة متكاملة (برجر)</div>
+                            <div class="text-[10px] text-slate-400">
+                                كربوهيدرات 42% • بروتين 28% • دهون 22%
+                            </div>
+                        </div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#fb923c"></span>
+                </button></div>
+
+                <!-- قسم تخصيص الوجبة -->
+                <div class="border-t border-slate-700/60 pt-2.5">
+                    <button id="toggleCustomBtn" class="w-full flex items-center justify-between text-xs font-bold text-emerald-300 hover:text-emerald-200 py-1">
+                        <span>🧪 مختبر تركيب وجبة مخصصة</span>
+                        <span id="customChevron">▲</span>
+                    </button>
+
+                    <div id="customMealPanel" class="mt-2.5 space-y-2 text-xs">
+                        <div>
+                            <div class="flex justify-between mb-0.5">
+                                <span class="text-amber-300 font-semibold">كربوهيدرات (نشويات/سكريات)</span>
+                                <span id="valCarbs" class="font-mono font-bold text-amber-300">72%</span>
+                            </div>
+                            <input type="range" id="sliderCarbs" min="0" max="100" value="50" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5">
+                                <span class="text-rose-400 font-semibold">بروتينات (أحماض أمينية)</span>
+                                <span id="valProtein" class="font-mono font-bold text-rose-400">12%</span>
+                            </div>
+                            <input type="range" id="sliderProtein" min="0" max="100" value="25" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5">
+                                <span class="text-yellow-300 font-semibold">دهون وزيوت (ليبيدات)</span>
+                                <span id="valFat" class="font-mono font-bold text-yellow-300">6%</span>
+                            </div>
+                            <input type="range" id="sliderFat" min="0" max="100" value="15" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5">
+                                <span class="text-emerald-400 font-semibold">ألياف غذائية وماء</span>
+                                <span id="valFiber" class="font-mono font-bold text-emerald-400">10%</span>
+                            </div>
+                            <input type="range" id="sliderFiber" min="0" max="100" value="10" class="w-full">
+                        </div>
+                        <button id="applyCustomBtn" class="w-full mt-1 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold transition">
+                            اعتماد التركيبة المخصصة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة التحليل الغذائي العلمي الشامل للوجبة المختارة -->
+            <div class="bio-glass rounded-2xl p-4 border-t-2 border-t-amber-400/60">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-extrabold text-amber-300">📋 بطاقة التحليل الغذائي</h3>
+                    <span id="selectedFoodDuration" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-amber-400/30 text-amber-200 font-semibold">⏱ 2 - 3 ساعات</span>
+                </div>
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div id="selectedFoodIcon" class="text-3xl w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center shrink-0">🍞</div>
+                    <div>
+                        <div id="selectedFoodName" class="font-bold text-cyan-200 text-sm">خبز أبيض ونشويات</div>
+                        <div id="selectedFoodSub" class="text-[11px] text-emerald-300 font-semibold">المكون السائد: نشا متعدد السكريات</div>
+                    </div>
+                </div>
+                <!-- شرح علمي مفصل عن تركيب الطعام وكيفية هضمه -->
+                <p id="selectedFoodDesc" class="text-[11.5px] text-slate-300 leading-relaxed bg-slate-900/75 p-2.5 rounded-xl border border-slate-800 mb-3">يتكون بشكل أساسي من سلاسل طويلة من جزيئات الجلوكوز المرتبطة معاً (النشا). يبدأ تفكيكه فور ملامسته لإنزيم الأميليز في اللعاب عند pH 6.8، يتوقف مؤقتاً في حموضة المعدة، ثم يكتمل تحوله إلى جلوكوز في الأمعاء الدقيقة.</p>
+                <!-- شريط النسب المكدس -->
+                <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-800 p-0.5 gap-0.5 mb-2">
+                    <div id="barMacroCarbs" style="width: 72%" class="bg-amber-400 rounded-r-full transition-all duration-300" title="كربوهيدرات"></div>
+                    <div id="barMacroProtein" style="width: 12%" class="bg-rose-500 transition-all duration-300" title="بروتينات"></div>
+                    <div id="barMacroFat" style="width: 6%" class="bg-yellow-300 transition-all duration-300" title="دهون"></div>
+                    <div id="barMacroFiber" style="width: 10%" class="bg-emerald-400 rounded-l-full transition-all duration-300" title="ألياف"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+                    <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>كربوهيدرات: <b id="lblCarbs">72%</b></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>بروتينات: <b id="lblProtein">12%</b></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-yellow-300"></span>دهون: <b id="lblFat">6%</b></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>ألياف/ماء: <b id="lblFiber">10%</b></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- العمود الأوسط (5 أعمدة): المجسم التشريحي الواقعي المتقدم SVG -->
+        <section class="lg:col-span-5 flex flex-col gap-3 order-2">
+            <div class="bio-glass rounded-2xl p-3 sm:p-4 relative overflow-hidden flex flex-col items-center">
+                <!-- شريط المعلومات العلوي داخل لوحة التشريح -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2 z-10">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold">
+                            المحطة: <span id="hudOrganName" class="text-white">التجويف الفموي</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <span class="px-2 py-1 rounded-lg bg-slate-900/90 border border-purple-400/30 text-purple-300 font-mono font-bold">
+                            pH: <span id="hudPhValue">6.8</span>
+                        </span>
+                        <span id="hudPhType" class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">متعادل (6.7 – 7.0)</span>
+                    </div>
+                </div>
+
+                <!-- الحاوية التشريحية الواقعية SVG (عمق ثلاثي الأبعاد + نسيج عضوي + غدد مفصلة) -->
+                <div class="relative w-full max-w-[440px] aspect-[3/4] my-1 select-none">
+                    <svg id="digestiveSvg" viewBox="0 0 440 580" class="w-full h-full drop-shadow-[0_0_28px_rgba(0,245,212,0.14)]">
+                        <defs>
+                            <!-- فلاتر الظلال والعمق ثلاثي الأبعاد للأعضاء -->
+                            <filter id="organDepth" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.65"></feDropShadow>
+                            </filter>
+                            <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                <feGaussianBlur stdDeviation="3.5" result="coloredBlur"></feGaussianBlur>
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur"></feMergeNode>
+                                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                                </feMerge>
+                            </filter>
+                            <filter id="bolusGlow" x="-60%" y="-60%" width="220%" height="220%">
+                                <feGaussianBlur stdDeviation="5" result="blur"></feGaussianBlur>
+                                <feMerge>
+                                    <feMergeNode in="blur"></feMergeNode>
+                                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                                </feMerge>
+                            </filter>
+
+                            <!-- تدرج الهيكل البشري الخارجي -->
+                            <linearGradient id="bodySilhouette" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#1e293b" stop-opacity="0.5"></stop>
+                                <stop offset="50%" stop-color="#0f172a" stop-opacity="0.35"></stop>
+                                <stop offset="100%" stop-color="#090d16" stop-opacity="0.2"></stop>
+                            </linearGradient>
+
+                            <!-- تدرج عضلي للمريء -->
+                            <linearGradient id="esophagusGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#9d174d"></stop>
+                                <stop offset="35%" stop-color="#f472b6"></stop>
+                                <stop offset="65%" stop-color="#fb7185"></stop>
+                                <stop offset="100%" stop-color="#881337"></stop>
+                            </linearGradient>
+
+                            <!-- تدرج عضوي ثلاثي الأبعاد للمعدة -->
+                            <radialGradient id="stomachGrad" cx="40%" cy="38%" r="65%">
+                                <stop offset="0%" stop-color="#fda4af"></stop>
+                                <stop offset="45%" stop-color="#e11d48"></stop>
+                                <stop offset="85%" stop-color="#9f1239"></stop>
+                                <stop offset="100%" stop-color="#4c0519"></stop>
+                            </radialGradient>
+
+                            <!-- تدرج واقعي للكبد بفصيه -->
+                            <radialGradient id="liverGrad" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#c2410c"></stop>
+                                <stop offset="55%" stop-color="#9a3412"></stop>
+                                <stop offset="100%" stop-color="#431407"></stop>
+                            </radialGradient>
+
+                            <!-- تدرج الحوصلة الصفراوية (المرارة) -->
+                            <radialGradient id="gallbladderGrad" cx="40%" cy="30%" r="65%">
+                                <stop offset="0%" stop-color="#34d399"></stop>
+                                <stop offset="60%" stop-color="#059669"></stop>
+                                <stop offset="100%" stop-color="#064e3b"></stop>
+                            </radialGradient>
+
+                            <!-- تدرج البنكرياس المفصص -->
+                            <linearGradient id="pancreasGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fcd34d"></stop>
+                                <stop offset="50%" stop-color="#f59e0b"></stop>
+                                <stop offset="100%" stop-color="#b45309"></stop>
+                            </linearGradient>
+
+                            <!-- تدرج الأمعاء الدقيقة -->
+                            <linearGradient id="smallIntestineGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fda4af"></stop>
+                                <stop offset="50%" stop-color="#fb7185"></stop>
+                                <stop offset="100%" stop-color="#be123c"></stop>
+                            </linearGradient>
+
+                            <!-- تدرج الأمعاء الغليظة (القولون) -->
+                            <linearGradient id="largeIntestineGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#a855f7"></stop>
+                                <stop offset="50%" stop-color="#9333ea"></stop>
+                                <stop offset="100%" stop-color="#581c87"></stop>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- 1. الإطار التشريحي لجسم الإنسان (رأس جانبي، رقبة، قفص صدري، حوض) -->
+                        <path d="M 168,14 C 202,14 234,30 242,62 C 246,80 240,100 232,114 L 230,142 C 276,156 332,184 340,246 L 348,485 C 348,518 324,548 286,556 L 154,556 C 116,548 92,518 92,485 L 100,246 C 108,184 164,156 210,142 L 208,114 C 194,111 178,110 168,101 C 158,92 162,79 155,70 C 148,61 154,48 158,36 C 161,22 158,14 168,14 Z" fill="url(#bodySilhouette)" stroke="rgba(56, 189, 248, 0.28)" stroke-width="1.6"></path>
+                        
+                        <!-- خطوط تخطيطية خفيفة للحجاب الحاجز والضلوع لإضفاء عمق تشريحي -->
+                        <path d="M 116,208 Q 220,175 324,208" fill="none" stroke="rgba(148, 163, 184, 0.16)" stroke-width="2" stroke-dasharray="6 4"></path>
+                        <text x="318" y="198" fill="rgba(148, 163, 184, 0.4)" font-size="7.5" text-anchor="end">الحجاب الحاجز</text>
+
+                        <!-- شبكة الشعيرات الدموية حول الأمعاء الدقيقة (تمثل الوريد البابي الكبدي والامتصاص) -->
+                        <g id="bloodVessels" opacity="0.4" stroke="#f43f5e" stroke-width="1.1" fill="none" stroke-dasharray="3 3">
+                            <path d="M 155,355 Q 128,372 138,410 T 155,452"></path>
+                            <path d="M 285,355 Q 312,372 302,410 T 285,452"></path>
+                            <path d="M 182,340 Q 220,328 258,340"></path>
+                        </g>
+
+                        <!-- 2. الكبد بفصيه الأيمن والأيسر + الحوصلة الصفراوية (المرارة) والقناة الصفراوية -->
+                        <g id="organ-liver" class="organ-group" data-organ="liver" filter="url(#organDepth)">
+                            <!-- الفص الأيمن الكبير للكبد -->
+                            <path d="M 122,226 C 122,196 172,188 216,200 C 224,202 222,222 204,234 C 178,250 148,268 126,264 C 116,262 122,242 122,226 Z" fill="url(#liverGrad)" stroke="#fb923c" stroke-width="1.2"></path>
+                            <!-- الفص الأيسر للكبد والرباط المنجلي -->
+                            <path d="M 216,200 C 234,204 248,210 244,218 C 238,225 220,226 206,232 C 216,220 218,208 216,200 Z" fill="#7c2d12" stroke="#fdba74" stroke-width="0.9"></path>
+                            <!-- الحوصلة الصفراوية (المرارة - Gallbladder) -->
+                            <path d="M 174,244 C 179,239 190,244 188,255 C 186,264 174,264 172,255 C 171,250 172,246 174,244 Z" fill="url(#gallbladderGrad)" stroke="#6ee7b7" stroke-width="1.3"></path>
+                            <!-- القناة الكبدية والصفراوية المشتركة المتصلة بالاثني عشر -->
+                            <path d="M 168,236 L 180,248 M 180,262 Q 186,282 204,296" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"></path>
+                            <text x="154" y="222" fill="#fed7aa" font-size="9.5" font-weight="bold" text-anchor="middle">الكبد</text>
+                            <text x="154" y="257" fill="#6ee7b7" font-size="8" font-weight="bold" text-anchor="middle">المرارة</text>
+                        </g>
+
+                        <!-- 3. البنكرياس وقناته البنكرياسية المتصلة بالاثني عشر -->
+                        <g id="organ-pancreas" class="organ-group" data-organ="pancreas" filter="url(#organDepth)">
+                            <!-- رأس وجسم وذيل البنكرياس -->
+                            <path d="M 198,292 C 204,282 222,282 246,278 C 268,274 288,272 296,280 C 302,286 294,296 278,298 C 252,302 224,306 202,304 C 194,303 194,296 198,292 Z" fill="url(#pancreasGrad)" stroke="#fef08a" stroke-width="1.2"></path>
+                            <!-- القناة البنكرياسية الرئيسية (Duct of Wirsung) -->
+                            <path d="M 288,283 Q 245,290 202,296" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-dasharray="3 2"></path>
+                            <text x="256" y="294" fill="#451a03" font-size="8.5" font-weight="900" text-anchor="middle">البنكرياس</text>
+                        </g>
+
+                        <!-- 4. الأمعاء الغليظة بتشريحها الكامل (الأعور، الزائدة، الصاعد، المستعرض، النازل، السيني، المستقيم) -->
+                        <g id="organ-large_intestine" class="organ-group" data-organ="large_intestine" filter="url(#organDepth)">
+                            <!-- جسم القولون الرئيسي -->
+                            <path d="M 142,456 C 126,456 122,434 124,406 L 126,342 C 126,320 142,312 164,314 L 274,316 C 296,316 308,328 308,350 L 306,432 C 306,456 288,472 262,476 L 232,482 C 220,486 218,500 218,522 L 218,542" fill="none" stroke="url(#largeIntestineGrad)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"></path>
+                            <!-- الشريط القولوني والتقببات (Taenia coli & Haustra) -->
+                            <path d="M 125,420 L 125,345 C 125,323 142,314 164,315 L 274,317 C 294,317 307,329 307,350 L 305,432 C 305,454 288,470 262,475 L 232,481 C 220,485 218,500 218,538" fill="none" stroke="#f3e8ff" stroke-width="1.8" stroke-dasharray="5 9" opacity="0.6"></path>
+                            <!-- الزائدة الدودية (Appendix) أسفل الأعور -->
+                            <path d="M 134,462 Q 124,478 134,486" fill="none" stroke="#a855f7" stroke-width="5.5" stroke-linecap="round"></path>
+                            <text x="115" y="486" fill="#d8b4fe" font-size="7.5" text-anchor="end">الزائدة</text>
+                            <text x="315" y="390" fill="#f3e8ff" font-size="9" font-weight="bold" text-anchor="end">القولون</text>
+                            <text x="242" y="534" fill="#d8b4fe" font-size="8" font-weight="bold">المستقيم</text>
+                        </g>
+
+                        <!-- 5. الأمعاء الدقيقة الملتفة (الاثني عشر، الصائم، اللفائفي) -->
+                        <g id="organ-small_intestine" class="organ-group" data-organ="small_intestine" filter="url(#organDepth)">
+                            <!-- الالتفافات المعوية المتداخلة بواقعية -->
+                            <path d="M 204,288 C 184,296 182,326 204,336 C 230,346 268,332 270,352 C 272,372 164,358 162,380 C 160,402 274,388 272,410 C 270,432 164,416 166,438 C 168,456 256,444 252,458 C 248,468 168,462 144,454" fill="none" stroke="url(#smallIntestineGrad)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <!-- طيات دائرية داخلية (Plicae circulares) -->
+                            <path d="M 204,288 C 184,296 182,326 204,336 C 230,346 268,332 270,352 C 272,372 164,358 162,380 C 160,402 274,388 272,410 C 270,432 164,416 166,438 C 168,456 256,444 252,458 C 248,468 168,462 144,454" fill="none" stroke="#ffe4e6" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.6"></path>
+                            <text x="218" y="396" fill="#fff1f2" font-size="9.5" font-weight="bold" text-anchor="middle" style="text-shadow: 0 1px 5px #000;">الأمعاء الدقيقة</text>
+                        </g>
+
+                        <!-- 6. المعدة بتفاصيلها التشريحية (الفؤاد، القاع، الجسم، البواب، والطيات المخاطية Rugae) -->
+                        <g id="organ-stomach" class="organ-group" data-organ="stomach" filter="url(#organDepth)">
+                            <path d="M 220,208 C 238,200 280,208 290,238 C 298,264 278,292 244,294 C 222,295 212,288 202,288 C 200,275 214,262 216,244 C 218,228 212,216 220,208 Z" fill="url(#stomachGrad)" stroke="#fda4af" stroke-width="1.6"></path>
+                            <!-- طيات المعدة المخاطية الداخلية (Gastric Rugae) -->
+                            <path d="M 234,222 Q 258,236 268,262 M 228,238 Q 250,252 256,274 M 222,256 Q 238,268 242,282" fill="none" stroke="#fecdd3" stroke-width="1.4" stroke-linecap="round" opacity="0.6"></path>
+                            <!-- العضلة العاصرة البوابية (Pyloric Sphincter) -->
+                            <ellipse cx="204" cy="288" rx="4" ry="6" fill="#fecdd3" opacity="0.8"></ellipse>
+                            <text x="256" y="254" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle" style="text-shadow: 0 1px 4px #881337;">المعدة</text>
+                        </g>
+
+                        <!-- 7. البلعوم والمريء مع الموجات الدودية المتحركة (Peristalsis) -->
+                        <g id="organ-esophagus" class="organ-group" data-organ="esophagus" filter="url(#organDepth)">
+                            <path d="M 214,98 L 220,210" fill="none" stroke="url(#esophagusGrad)" stroke-width="12" stroke-linecap="round"></path>
+                            <path d="M 214,98 L 220,210" fill="none" stroke="#fbcfe8" stroke-width="1.5" stroke-dasharray="4 8" class="peristalsis-wave" opacity="0.75"></path>
+                            <!-- العضلة العاصرة الفؤادية -->
+                            <ellipse cx="220" cy="210" rx="6" ry="3.5" fill="#fbcfe8" opacity="0.7"></ellipse>
+                            <text x="246" y="156" fill="#f9a8d4" font-size="9.5" font-weight="bold">المريء</text>
+                        </g>
+
+                        <!-- 8. التجويف الفموي والغدد اللعابية الثلاث (النكفية، تحت الفك، تحت اللسان) -->
+                        <g id="organ-mouth" class="organ-group organ-active pulse-organ" data-organ="mouth" filter="url(#organDepth)">
+                            <!-- التجويف الفموي واللسان -->
+                            <path d="M 160,76 C 178,72 206,74 214,88 L 214,100 C 198,100 178,96 162,88 Z" fill="#fb7185" stroke="#fecdd3" stroke-width="1.4"></path>
+                            <path d="M 168,88 Q 186,83 202,92" fill="none" stroke="#ffe4e6" stroke-width="2" stroke-linecap="round"></path>
+                            <!-- الغدة النكفية (Parotid) -->
+                            <ellipse cx="204" cy="64" rx="7" ry="5" fill="#38bdf8" stroke="#bae6fd" stroke-width="1"></ellipse>
+                            <!-- الغدة تحت الفك (Submandibular) -->
+                            <circle cx="192" cy="102" r="4.5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1"></circle>
+                            <!-- الغدة تحت اللسان (Sublingual) -->
+                            <circle cx="178" cy="97" r="3.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.8"></circle>
+                            <!-- قنوات إفراز اللعاب -->
+                            <path d="M 202,69 L 196,78 M 190,98 L 188,91" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="2 2"></path>
+                            <text x="152" y="64" fill="#7dd3fc" font-size="9" font-weight="bold" text-anchor="end">الغدد اللعابية والفم</text>
+                        </g>
+
+                        <!-- المسار التشريحي الدقيق للكتلة الغذائية -->
+                        <path id="digestionTrack" fill="none" stroke="rgba(0, 245, 212, 0.28)" stroke-width="2" stroke-dasharray="4 4" d="M 166,82 
+                                 L 206,86 
+                                 L 214,100 
+                                 L 220,210 
+                                 C 238,220 270,240 264,264 
+                                 C 258,284 222,288 204,288 
+                                 C 184,296 182,326 204,336 
+                                 C 230,346 268,332 270,352 
+                                 C 272,372 164,358 162,380 
+                                 C 160,402 274,388 272,410 
+                                 C 270,432 164,416 166,438 
+                                 C 168,456 256,444 252,458 
+                                 C 248,468 168,462 144,454
+                                 C 126,454 124,434 124,406 
+                                 L 126,342 
+                                 C 126,320 142,314 164,315 
+                                 L 274,317 
+                                 C 294,317 307,329 307,350 
+                                 L 305,432 
+                                 C 305,454 288,470 262,475 
+                                 L 232,481 
+                                 C 220,485 218,500 218,538"></path>
+
+                        <!-- طبقة قطرات الإنزيمات وجزيئات الامتصاص المتحركة -->
+                        <g id="particlesLayer"></g>
+
+                        <!-- الكتلة الغذائية المتحركة (Bolus / Chyme) -->
+                        <g id="foodBolusGroup" transform="translate(166, 82)" filter="url(#bolusGlow)">
+                            <circle id="bolusOuter" r="13" fill="#fbbf2455"></circle>
+                            <circle id="bolusCore" r="8.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5"></circle>
+                            <circle cx="-2.2" cy="-2.2" r="1.8" fill="#fef08a"></circle>
+                            <circle cx="2.5" cy="1.8" r="1.5" fill="#d97706"></circle>
+                        </g>
+                    </svg>
+
+                    <!-- وسيلة إيضاح سريعة أسفل الرسم -->
+                    <div class="absolute bottom-1 left-2 right-2 flex flex-wrap justify-between items-center gap-1 text-[10px] text-slate-300 bg-slate-950/85 px-2.5 py-1 rounded-lg border border-slate-800">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> الغذاء</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span> إنزيمات هاضمة</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> عصارة صفراوية</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400 inline-block"></span> امتصاص للدم</span>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم بالمحاكاة -->
+                <div class="w-full mt-2 pt-3 border-t border-slate-700/60 flex flex-wrap items-center justify-center gap-2">
+                    <button id="btnPlayPause" class="px-4 py-2 rounded-xl bg-gradient-to-l from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-[0_0_20px_rgba(0,245,212,0.35)] transition flex items-center gap-1.5">
+                        <span id="playIcon">▶</span>
+                        <span id="playText">ابدأ رحلة الهضم</span>
+                    </button>
+
+                    <button id="btnPrevStage" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-slate-200 text-xs font-bold transition" title="المحطة السابقة">
+                        ⏮ السابق
+                    </button>
+
+                    <button id="btnNextStage" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-slate-200 text-xs font-bold transition" title="المحطة التالية">
+                        التالي ⏭
+                    </button>
+
+                    <button id="btnSpeed" class="px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 font-mono text-xs font-bold transition" title="تغيير سرعة المحاكاة">
+                        1x
+                    </button>
+
+                    <button id="btnReset" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold transition" title="إعادة من البداية">
+                        ↺ إعادة
+                    </button>
+                </div>
+
+                <!-- شريط التقدم الإجمالي للرحلة -->
+                <div class="w-full mt-3">
+                    <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                        <span>تقدم الرحلة الهضمية (اضغط للقفز لأي محطة)</span>
+                        <span id="progressPercentText" class="font-mono text-cyan-300 font-bold">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 cursor-pointer" id="timelineScrubber">
+                        <div id="overallProgressBar" class="h-full bg-gradient-to-l from-cyan-400 via-emerald-400 to-purple-500 w-0 transition-all duration-100" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- العمود الأيسر (4 أعمدة): مقياس pH التفاعلي + الإنزيمات + شرح تأثير المرحلة على الطعام المختار -->
+        <section class="lg:col-span-4 flex flex-col gap-4 order-3">
+
+            <!-- بطاقة العضو النشط ومقياس الأس الهيدروجيني البصري (pH Meter 1-14) -->
+            <div class="bio-glass rounded-2xl p-4 border-r-4 border-r-cyan-400">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">المرحلة التشريحية النشطة</span>
+                        <h2 id="panelOrganTitle" class="text-base sm:text-lg font-extrabold text-white">1. التجويف الفموي والغدد اللعابية الثلاث</h2>
+                    </div>
+                    <div class="text-left bg-slate-900/95 px-2.5 py-1 rounded-xl border border-slate-700 shrink-0">
+                        <div class="text-[10px] text-slate-400">درجة الحموضة</div>
+                        <div id="panelPhBadge" class="text-sm font-mono font-extrabold text-emerald-400">pH 6.8</div>
+                    </div>
+                </div>
+
+                <!-- مقياس الأس الهيدروجيني التفاعلي (pH 1 - 14) -->
+                <div class="bg-slate-950/75 p-2.5 rounded-xl border border-slate-800 mb-3">
+                    <div class="flex justify-between items-center text-[10px] mb-1.5">
+                        <span class="text-rose-400 font-bold">حمضي قوي (1)</span>
+                        <span id="phScaleExplanation" class="text-emerald-300 font-bold">وسط متعادل مثالي لنشاط إنزيم الأميليز اللعابي</span>
+                        <span class="text-purple-400 font-bold">قلوي قوي (14)</span>
+                    </div>
+                    <div class="relative w-full h-3 rounded-full ph-spectrum-bar shadow-inner">
+                        <!-- مؤشر الإبرة المتحركة -->
+                        <div id="phIndicatorNeedle" style="right: calc(44.6154% - 7px);" class="absolute -top-1.5 w-3.5 h-6 bg-white border-2 border-slate-950 rounded-full shadow-[0_0_10px_#fff] transition-all duration-500"></div>
+                    </div>
+                    <div class="flex justify-between text-[9px] font-mono text-slate-400 mt-1 px-0.5">
+                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span class="text-emerald-400 font-bold">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+                    </div>
+                </div>
+
+                <!-- ماذا يحدث لطعامك المختار تحديداً في هذه المحطة؟ -->
+                <div class="bg-gradient-to-l from-cyan-950/60 to-slate-900/80 p-3 rounded-xl border border-cyan-500/30 mb-2.5">
+                    <div class="text-[11px] font-bold text-cyan-300 mb-1 flex items-center gap-1.5">
+                        <span>🔬 تأثير هذه المرحلة على (<span id="stageSpecificFoodName" class="text-amber-300">خبز أبيض ونشويات</span>):</span>
+                    </div>
+                    <p id="stageFoodInteractionText" class="text-xs text-slate-200 leading-relaxed">تطحن الأسنان (خبز أبيض ونشويات) وتخلطه باللعاب؛ ويبدأ إنزيم الأميليز اللعابي فوراً عند pH 6.8 بتكسير النشويات إلى سكر المالتوز الثنائي، لذا تشعر بحلاوة الطعم عند المضغ.</p>
+                </div>
+
+                <!-- حالة تحول الطعام -->
+                <div class="flex items-center justify-between text-xs bg-slate-900/70 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <span class="text-slate-400">الحالة الفيزيائية:</span>
+                    <span id="foodPhysicalState" class="font-bold text-cyan-300">طعام صلب ← بلعة غذائية رطبة (Bolus)</span>
+                </div>
+            </div>
+
+            <!-- بطاقة الإنزيمات والإفرازات المضافة حالياً -->
+            <div class="bio-glass rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-sm font-bold text-amber-300 flex items-center gap-1.5">
+                        <span>⚡ الإنزيمات والعصارات المضافة هنا</span>
+                    </h3>
+                    <span id="activeEnzymesCount" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-mono">2 نشط</span>
+                </div>
+
+                <div id="activeEnzymesList" class="space-y-2 max-h-[220px] overflow-y-auto pr-1"><div class="p-2.5 rounded-xl border border-amber-400/50 bg-amber-500/10 text-amber-200 transition">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="font-bold text-xs">أميليز اللعاب (Ptyalin / Salivary Amylase)</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950/75 border border-white/15 shrink-0">pH 6.7 – 7.0</span>
+                    </div>
+                    <div class="text-[10.5px] font-semibold text-white/90 mb-0.5">🎯 الوظيفة: النشا المعقد ← سكر مالتوز ثنائي</div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">تفرزه الغدد النكفية وتحت الفك؛ يبدأ هضم الكربوهيدرات بنسبة 15-20% قبل البلع.</p>
+                </div><div class="p-2.5 rounded-xl border border-cyan-400/40 bg-cyan-500/10 text-cyan-200 transition">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="font-bold text-xs">الميوسين والمخاط اللعابي (Mucin)</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950/75 border border-white/15 shrink-0">pH 6.8</span>
+                    </div>
+                    <div class="text-[10.5px] font-semibold text-white/90 mb-0.5">🎯 الوظيفة: تليين وتجميع البلعة الغذائية</div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">تفرزه الغدد تحت اللسان وتحت الفك لترطيب الطعام وحماية بطانة الفم والبلعوم.</p>
+                </div></div>
+            </div>
+
+            <!-- بطاقة نسب التفكك الجزيئي والامتصاص التراكمي -->
+            <div class="bio-glass rounded-2xl p-4">
+                <h3 class="text-sm font-bold text-emerald-300 mb-3">📊 مؤشر التفكك الإنزيمي والامتصاص</h3>
+                <div class="space-y-2.5 text-xs">
+                    <!-- الكربوهيدرات -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-300">الكربوهيدرات ← <b class="text-amber-300">جلوكوز أحادي</b></span>
+                            <span id="digestedCarbsPct" class="font-mono font-bold text-amber-300">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="progDigestedCarbs" class="h-full bg-amber-400 w-0 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- البروتينات -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-300">البروتينات ← <b class="text-rose-400">أحماض أمينية</b></span>
+                            <span id="digestedProteinPct" class="font-mono font-bold text-rose-400">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="progDigestedProtein" class="h-full bg-rose-500 w-0 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- الدهون -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-300">الدهون ← <b class="text-yellow-300">أحماض دهنية وجليسرول</b></span>
+                            <span id="digestedFatPct" class="font-mono font-bold text-yellow-300">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="progDigestedFat" class="h-full bg-yellow-300 w-0 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- الماء والأملاح -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-300">امتصاص الماء والأملاح المعدنية</span>
+                            <span id="absorbedWaterPct" class="font-mono font-bold text-cyan-300">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="progAbsorbedWater" class="h-full bg-cyan-400 w-0 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- نافذة منبثقة لدليل الإنزيمات الهاضمة (Modal) -->
+    <div id="enzymeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bio-glass max-w-2xl w-full rounded-2xl p-5 sm:p-6 border border-cyan-400/40 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-cyan-300">🧬 المرجع الكيميائي للإنزيمات الهاضمة ودرجات الـ pH</h3>
+                <button id="closeModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 font-bold">✕</button>
+            </div>
+            <div class="overflow-y-auto space-y-3 text-xs sm:text-sm pr-1">
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-amber-500/30">
+                    <div class="flex justify-between font-bold text-amber-300 mb-1">
+                        <span>1. الأميليز اللعابي (Ptyalin) والبنكرياسي</span>
+                        <span class="font-mono text-xs bg-amber-500/20 px-2 py-0.5 rounded">pH 6.7 – 7.8</span>
+                    </div>
+                    <p class="text-slate-300">يكسر الروابط الجليكوسيدية في النشا المعقد (الخبز، الأرز، البطاطس) ليحوله إلى سكر ثنائي (مالتوز)، ثم يقوم إنزيم <b>المالتاز</b> في الأمعاء الدقيقة بتحويله إلى جلوكوز نقي يمتص للدم.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-rose-500/30">
+                    <div class="flex justify-between font-bold text-rose-400 mb-1">
+                        <span>2. البيبسين (Pepsin) وحمض الهيدروكلوريك (HCl)</span>
+                        <span class="font-mono text-xs bg-rose-500/20 px-2 py-0.5 rounded">pH 1.5 – 2.5</span>
+                    </div>
+                    <p class="text-slate-300">تفرزهما المعدة؛ حيث يوفر حمض HCl وسطاً شديد الحموضة لقتل البكتيريا وتنشيط البيبسين الذي يفكك سلاسل البروتين الطويلة (كاللحوم والكازين) إلى عديدات الببتيد.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-emerald-500/30">
+                    <div class="flex justify-between font-bold text-emerald-300 mb-1">
+                        <span>3. العصارة الصفراوية (Bile Salts)</span>
+                        <span class="font-mono text-xs bg-emerald-500/20 px-2 py-0.5 rounded">pH 7.6 – 8.2</span>
+                    </div>
+                    <p class="text-slate-300">يصنعها الكبد وتخزنها المرارة. ليست إنزيماً بل تعمل كمستحلب حيوي يفتت كتل الدهون الكبيرة إلى قطيرات مجهرية ليسهل على إنزيم الليبيز مهاجمتها.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-yellow-500/30">
+                    <div class="flex justify-between font-bold text-yellow-300 mb-1">
+                        <span>4. الليبيز البنكرياسي (Pancreatic Lipase)</span>
+                        <span class="font-mono text-xs bg-yellow-500/20 px-2 py-0.5 rounded">pH 7.5 – 8.0</span>
+                    </div>
+                    <p class="text-slate-300">يعمل في الوسط القلوي للأمعاء الدقيقة ويحول الدهون المستحلبة إلى أحماض دهنية حرة وجليسرول تمتص عبر الخملات المعوية.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-purple-500/30">
+                    <div class="flex justify-between font-bold text-purple-300 mb-1">
+                        <span>5. التربسين، اللاكتيز، والبيبتيداز</span>
+                        <span class="font-mono text-xs bg-purple-500/20 px-2 py-0.5 rounded">pH 7.5 – 8.2</span>
+                    </div>
+                    <p class="text-slate-300">تستكمل هضم البروتينات وسكر الحليب (اللاكتوز) في الاثني عشر والأمعاء الدقيقة وتحولها إلى أحماض أمينية وجلوكوز وجالاكتوز جاهزة للامتصاص.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <footer class="text-center py-3 text-[11px] text-slate-500 border-t border-slate-800/60">
+        المحاكي التشريحي والإنزيمي التفاعلي للجهاز الهضمي • مصمم للأغراض التعليمية والعلمية • جاهز للاستضافة على GitHub Pages
+    </footer>
+
+    <!-- المنطق البرمجي للمحاكاة الحيوية -->
+    <script>
+        /**
+         * قاعدة بيانات الأطعمة الغنية بالشرح العلمي التفصيلي ومدة الهضم
+         */
+        const FOOD_PRESETS = [
+            {
+                id: 'bread',
+                name: 'خبز أبيض ونشويات',
+                icon: '🍞',
+                dominant: 'المكون السائد: نشا متعدد السكريات',
+                duration: '⏱ 2 - 3 ساعات',
+                desc: 'يتكون بشكل أساسي من سلاسل طويلة من جزيئات الجلوكوز المرتبطة معاً (النشا). يبدأ تفكيكه فور ملامسته لإنزيم الأميليز في اللعاب عند pH 6.8، يتوقف مؤقتاً في حموضة المعدة، ثم يكتمل تحوله إلى جلوكوز في الأمعاء الدقيقة.',
+                macros: { carbs: 72, protein: 12, fat: 6, fiber: 10 },
+                bolusColor: '#fbbf24'
+            },
+            {
+                id: 'steak',
+                name: 'شريحة لحم مشوي',
+                icon: '🥩',
+                dominant: 'المكون السائد: بروتينات وألياف عضلية',
+                duration: '⏱ 4 - 5 ساعات',
+                desc: 'غني بالبروتينات المعقدة (الأكتين والميوسين) والدهون. لا يتأثر كيميائياً في الفم، بل يعتمد على حمض HCl وإنزيم البيبسين في المعدة (pH 1.8) لتفكيك روابطه، ثم التربسين والبيبتيداز في الأمعاء لتحويله لأحماض أمينية.',
+                macros: { carbs: 2, protein: 62, fat: 32, fiber: 4 },
+                bolusColor: '#f43f5e'
+            },
+            {
+                id: 'olive_oil',
+                name: 'زيت زيتون وزبدة طبيعية',
+                icon: '🫒',
+                dominant: 'المكون السائد: دهون ثلاثية (ليبيدات)',
+                duration: '⏱ 5 - 6 ساعات',
+                desc: 'دهون ثلاثية مركزة لا تذوب في الماء. تمر عبر الفم والمريء والمعدة دون هضم يُذكر، ويبدأ تفكيكها الحقيقي في الاثني عشر (pH 7.8) عندما تستحلبها العصارة الصفراوية ويحللها إنزيم الليبيز البنكرياسي.',
+                macros: { carbs: 0, protein: 2, fat: 96, fiber: 2 },
+                bolusColor: '#fde047'
+            },
+            {
+                id: 'milk',
+                name: 'كوب حليب كامل الدسم',
+                icon: '🥛',
+                dominant: 'المكون السائد: سكر اللاكتوز + بروتين الكازين',
+                duration: '⏱ 2 - 3 ساعات',
+                desc: 'مزيج متوازن يحتوي على سكر اللاكتوز وبروتين الكازين ودهون مستحلبة. يتخثر الكازين في المعدة ليسهل هضمه بالبيبسين، بينما يتولى إنزيم "اللاكتيز" في الأمعاء الدقيقة تفكيك سكر الحليب إلى جلوكوز وجالاكتوز.',
+                macros: { carbs: 38, protein: 28, fat: 32, fiber: 2 },
+                bolusColor: '#e0f2fe'
+            },
+            {
+                id: 'apple',
+                name: 'تفاحة طازجة وخضروات',
+                icon: '🍎',
+                dominant: 'المكون السائد: سكريات بسيطة + ألياف سيليلوز',
+                duration: '⏱ 40 - 60 دقيقة',
+                desc: 'تحتوي على سكريات الفركتوز سريعة الامتصاص وألياف السيليلوز غير القابلة للهضم بالإنزيمات البشرية؛ حيث تعبر الألياف إلى القولون لتغذي البكتيريا النافعة (الميكروبيوم) وتُسهّل حركة الأمعاء.',
+                macros: { carbs: 45, protein: 3, fat: 2, fiber: 50 },
+                bolusColor: '#4ade80'
+            },
+            {
+                id: 'burger',
+                name: 'وجبة متكاملة (برجر)',
+                icon: '🍔',
+                dominant: 'مزيج معقد: نشويات + بروتين + دهون',
+                duration: '⏱ 4 - 6 ساعات',
+                desc: 'وجبة شاملة تُنشّط كافة محطات الجهاز الهضمي بالتتابع: الأميليز في الفم للخبز، البيبسين في المعدة للحم، والعصارة الصفراوية مع إنزيمات البنكرياس الثلاثة في الاثني عشر لإتمام الهضم الكامل.',
+                macros: { carbs: 42, protein: 28, fat: 22, fiber: 8 },
+                bolusColor: '#fb923c'
+            }
+        ];
+
+        /**
+         * محطات الرحلة التشريحية مع مقياس pH الدقيق وشرح تفاعلي مخصص لكل طعام
+         */
+        const DIGESTION_STAGES = [
+            {
+                id: 'mouth',
+                organId: 'organ-mouth',
+                title: '1. التجويف الفموي والغدد اللعابية الثلاث',
+                shortName: 'التجويف الفموي',
+                ph: '6.8',
+                phNumeric: 6.8,
+                phLabel: 'متعادل (6.7 – 7.0)',
+                phExplanation: 'وسط متعادل مثالي لنشاط إنزيم الأميليز اللعابي',
+                phColor: 'text-emerald-400',
+                progressStart: 0.00,
+                progressEnd: 0.08,
+                physicalState: 'طعام صلب ← بلعة غذائية رطبة (Bolus)',
+                bolusRadius: 8.5,
+                getFoodInteraction: (food, macros) => {
+                    if (macros.carbs >= 35) {
+                        return `تطحن الأسنان (${food.name}) وتخلطه باللعاب؛ ويبدأ إنزيم الأميليز اللعابي فوراً عند pH 6.8 بتكسير النشويات إلى سكر المالتوز الثنائي، لذا تشعر بحلاوة الطعم عند المضغ.`;
+                    } else if (macros.fat >= 50) {
+                        return `تعمل الأسنان واللسان على خلط (${food.name}) باللعاب لتكوين بلعة زلقة، لكن الدهون لا تتأثر بأي إنزيم في الفم لغياب إنزيم الليبيز الفعال هنا.`;
+                    } else {
+                        return `يتم تقطيع (${food.name}) ميكانيكياً بالأسنان وترطيبه بالمخاط اللعابي لتسهيل البلع، بينما تظل البروتينات والدهون دون تفكك كيميائي حتى تصل للمعدة.`;
+                    }
+                },
+                getEnzymes: (macros) => {
+                    const list = [];
+                    if (macros.carbs > 5) {
+                        list.push({
+                            name: 'أميليز اللعاب (Ptyalin / Salivary Amylase)',
+                            phOptimum: 'pH 6.7 – 7.0',
+                            target: 'النشا المعقد ← سكر مالتوز ثنائي',
+                            action: 'تفرزه الغدد النكفية وتحت الفك؛ يبدأ هضم الكربوهيدرات بنسبة 15-20% قبل البلع.',
+                            color: 'border-amber-400/50 bg-amber-500/10 text-amber-200',
+                            active: true
+                        });
+                    } else {
+                        list.push({
+                            name: 'أميليز اللعاب (نشاط محدود لعدم وجود نشويات)',
+                            phOptimum: 'pH 6.7 – 7.0',
+                            target: 'الكربوهيدرات',
+                            action: 'يُفرز طبيعياً في اللعاب لكنه لا يجد نشويات كافية في هذه الوجبة ليعمل عليها.',
+                            color: 'border-slate-600/50 bg-slate-800/40 text-slate-400',
+                            active: false
+                        });
+                    }
+                    list.push({
+                        name: 'الميوسين والمخاط اللعابي (Mucin)',
+                        phOptimum: 'pH 6.8',
+                        target: 'تليين وتجميع البلعة الغذائية',
+                        action: 'تفرزه الغدد تحت اللسان وتحت الفك لترطيب الطعام وحماية بطانة الفم والبلعوم.',
+                        color: 'border-cyan-400/40 bg-cyan-500/10 text-cyan-200',
+                        active: true
+                    });
+                    return list;
+                }
+            },
+            {
+                id: 'esophagus',
+                organId: 'organ-esophagus',
+                title: '2. البلعوم والمريء (الحركة الدودية Peristalsis)',
+                shortName: 'المريء',
+                ph: '7.0',
+                phNumeric: 7.0,
+                phLabel: 'متعادل (7.0)',
+                phExplanation: 'وسط متعادل يحمي جدار المريء؛ يستمر عمل الأميليز مؤقتاً',
+                phColor: 'text-cyan-300',
+                progressStart: 0.08,
+                progressEnd: 0.19,
+                physicalState: 'بلعة غذائية مندفعة بالموجات العضلية',
+                bolusRadius: 8,
+                getFoodInteraction: (food, macros) => {
+                    return `يُغلق لسان المزمار مجرى الهواء، وتدفع الانقباضات العضلية الدودية (${food.name}) نحو المعدة خلال 6–8 ثوانٍ. لا يفرز المريء إنزيمات جديدة، لكن الأميليز اللعابي يستمر بالعمل داخل مركز البلعة.`;
+                },
+                getEnzymes: (macros) => [
+                    {
+                        name: 'إفرازات مخاطية مزلقة (بدون إنزيمات هاضمة)',
+                        phOptimum: 'pH 7.0',
+                        target: 'تسهيل الانزلاق نحو الفؤاد',
+                        action: 'تفرز غدد جدار المريء مخاطاً لتقليل الاحتكاك، وتفتح العضلة العاصرة الفؤادية لدخول الطعام للمعدة.',
+                        color: 'border-pink-400/40 bg-pink-500/10 text-pink-200',
+                        active: true
+                    }
+                ]
+            },
+            {
+                id: 'stomach',
+                organId: 'organ-stomach',
+                title: '3. المعدة والهضم الحمضي البروتيني',
+                shortName: 'المعدة',
+                ph: '1.8',
+                phNumeric: 1.8,
+                phLabel: 'شديد الحموضة (1.5 – 3.5)',
+                phExplanation: 'حموضة قاتلة للبكتيريا تُنشّط البيبسين وتُوقف الأميليز',
+                phColor: 'text-rose-400',
+                progressStart: 0.19,
+                progressEnd: 0.34,
+                physicalState: 'كيموس حمضي شبه سائل (Acidic Chyme)',
+                bolusRadius: 10.5,
+                getFoodInteraction: (food, macros) => {
+                    if (macros.protein >= 25) {
+                        return `المعدة هي ساحة الهضم الرئيسية للبروتين في (${food.name})! يحوّل حمض HCl (عند pH 1.8) البيبسينوجين إلى بيبسين نشط يقوم بتقطيع سلاسل البروتين إلى عديدات الببتيد.`;
+                    } else if (macros.fat >= 50) {
+                        return `تخض المعدة (${food.name}) وتُدفئه، لكن الدهون تطفو ولا تُهضم هنا بفعالية، مما يُبطئ تفريغ المعدة ويعطيك شعوراً طويلاً بالشبع.`;
+                    } else {
+                        return `توقف حموضة المعدة الشديدة (pH 1.8) عمل إنزيم الأميليز اللعابي القادم من الفم، ويعقم حمض HCl الطعام من الميكروبات ويحوله إلى سائل الكيموس.`;
+                    }
+                },
+                getEnzymes: (macros) => {
+                    const list = [
+                        {
+                            name: 'حمض الهيدروكلوريك (HCl)',
+                            phOptimum: 'pH 1.5 – 2.5',
+                            target: 'تعقيم الطعام وتنشيط البيبسين',
+                            action: 'تفرزه الخلايا الجدارية في المعدة؛ يفكك الروابط الثلاثية للبروتينات ويقتل الجراثيم.',
+                            color: 'border-rose-500/50 bg-rose-500/15 text-rose-200',
+                            active: true
+                        }
+                    ];
+                    if (macros.protein > 5) {
+                        list.push({
+                            name: 'إنزيم البيبسين (Pepsin)',
+                            phOptimum: 'pH 1.5 – 2.5',
+                            target: 'البروتينات ← عديدات الببتيد',
+                            action: 'يعمل حصرياً في الوسط شديد الحموضة لتفكيك البروتينات المعقدة إلى سلاسل ببتيدية.',
+                            color: 'border-rose-400/60 bg-rose-500/15 text-rose-200',
+                            active: true
+                        });
+                    }
+                    if (macros.fat > 10) {
+                        list.push({
+                            name: 'الليبيز المعدي (Gastric Lipase)',
+                            phOptimum: 'pH 3.0 – 5.0',
+                            target: 'الدهون (هضم أولي بنحو 10%)',
+                            action: 'يفكك نسبة محدودة من الدهون المستحلبة (مثل دهون الحليب) قبل انتقالها للاثني عشر.',
+                            color: 'border-yellow-400/40 bg-yellow-500/10 text-yellow-200',
+                            active: true
+                        });
+                    }
+                    return list;
+                }
+            },
+            {
+                id: 'duodenum',
+                organId: 'organ-liver',
+                title: '4. الاثني عشر، الكبد والمرارة والبنكرياس',
+                shortName: 'الاثني عشر والغدد الملحقة',
+                ph: '7.8',
+                phNumeric: 7.8,
+                phLabel: 'قلوي (7.5 – 8.2)',
+                phExplanation: 'بيكربونات البنكرياس تعادل حمض المعدة لتنشيط الإنزيمات القلوية',
+                phColor: 'text-cyan-300',
+                progressStart: 0.34,
+                progressEnd: 0.46,
+                physicalState: 'مستحلب غذائي قلوي غني بالإنزيمات',
+                bolusRadius: 7.5,
+                getFoodInteraction: (food, macros) => {
+                    if (macros.fat >= 20) {
+                        return `لحظة الحسم لهضم الدهون في (${food.name})! تضخ المرارة العصارة الصفراوية لتحويل قطرات الدهون الكبيرة إلى مستحلب دقيق، ثم يحطمها الليبيز البنكرياسي عند pH 7.8.`;
+                    }
+                    return `يعادل البنكرياس حموضة (${food.name}) ببيكربونات الصوديوم ليرفع الـ pH إلى 7.8، وتنطلق إنزيمات البنكرياس الثلاثة لتفكيك النشويات والبروتينات والدهون في وقت واحد.`;
+                },
+                getEnzymes: (macros) => {
+                    const list = [
+                        {
+                            name: 'بيكربونات الصوديوم البنكرياسية',
+                            phOptimum: 'pH 7.8 – 8.2',
+                            target: 'معادلة حمض المعدة (HCl)',
+                            action: 'ترفع الرقم الهيدروجيني من 1.8 إلى 7.8 لحماية الاثني عشر وتهيئة الوسط لعمل الإنزيمات.',
+                            color: 'border-cyan-400/50 bg-cyan-500/10 text-cyan-200',
+                            active: true
+                        }
+                    ];
+                    if (macros.fat > 3) {
+                        list.push({
+                            name: 'العصارة الصفراوية (من الكبد والمرارة)',
+                            phOptimum: 'pH 7.6 – 8.2',
+                            target: 'استحلاب الدهون (ليست إنزيماً)',
+                            action: 'تحول الدهون إلى قطيرات مجهرية، مما يزيد مساحة السطح لعمل إنزيم الليبيز.',
+                            color: 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200',
+                            active: true
+                        });
+                        list.push({
+                            name: 'الليبيز البنكرياسي (Pancreatic Lipase)',
+                            phOptimum: 'pH 7.5 – 8.0',
+                            target: 'الدهون ← أحماض دهنية + جليسرول',
+                            action: 'الإنزيم الرئيسي لهضم الدهون وتحويلها لوحدات قابلة للامتصاص.',
+                            color: 'border-yellow-400/60 bg-yellow-500/15 text-yellow-200',
+                            active: true
+                        });
+                    }
+                    if (macros.protein > 3) {
+                        list.push({
+                            name: 'التربسين والكيموتربسين (Trypsin)',
+                            phOptimum: 'pH 7.8 – 8.0',
+                            target: 'عديدات الببتيد ← ثنائيات الببتيد',
+                            action: 'يكملان تكسير البروتينات في الوسط القلوي للاثني عشر.',
+                            color: 'border-rose-400/50 bg-rose-500/10 text-rose-200',
+                            active: true
+                        });
+                    }
+                    if (macros.carbs > 3) {
+                        list.push({
+                            name: 'الأميليز البنكرياسي (Pancreatic Amylase)',
+                            phOptimum: 'pH 7.5 – 8.0',
+                            target: 'النشا المتبقي ← مالتوز',
+                            action: 'يهضم كافة النشويات التي لم تُهضم في الفم ويحولها لسكريات ثنائية.',
+                            color: 'border-amber-400/50 bg-amber-500/10 text-amber-200',
+                            active: true
+                        });
+                    }
+                    return list;
+                }
+            },
+            {
+                id: 'small_intestine',
+                organId: 'organ-small_intestine',
+                title: '5. الأمعاء الدقيقة (الصائم واللفائفي) والامتصاص',
+                shortName: 'الأمعاء الدقيقة',
+                ph: '7.6',
+                phNumeric: 7.6,
+                phLabel: 'قلوي خفيف (7.5 – 8.0)',
+                phExplanation: 'إنزيمات الحافة الفرشية تُتم التحلل النهائي للامتصاص عبر الخملات',
+                phColor: 'text-emerald-400',
+                progressStart: 0.46,
+                progressEnd: 0.72,
+                physicalState: 'جزيئات أولية تمتص عبر الخملات إلى الدم والليمف',
+                bolusRadius: 5.5,
+                getFoodInteraction: (food, macros) => {
+                    return `تُنهي إنزيمات الأمعاء الدقيقة تفكيك (${food.name}) عند pH 7.6 إلى أبسط صوره الجزيئية؛ فتمتص الخملات المعوية الجلوكوز والأحماض الأمينية إلى الدم، والأحماض الدهنية إلى الجهاز الليمفاوي.`;
+                },
+                getEnzymes: (macros) => {
+                    const list = [];
+                    if (macros.carbs > 3) {
+                        list.push({
+                            name: 'المالتيز، اللاكتيز، والسكريز (Brush Border)',
+                            phOptimum: 'pH 7.5 – 8.0',
+                            target: 'السكريات الثنائية ← جلوكوز نقي',
+                            action: 'تحول المالتوز واللاكتوز والسكروز إلى سكريات أحادية تعبر فوراً للشعيرات الدموية.',
+                            color: 'border-amber-400/60 bg-amber-500/15 text-amber-200',
+                            active: true
+                        });
+                    }
+                    if (macros.protein > 3) {
+                        list.push({
+                            name: 'إنزيمات البيبتيداز (Peptidases)',
+                            phOptimum: 'pH 7.5 – 8.0',
+                            target: 'الببتيدات ← أحماض أمينية منفردة',
+                            action: 'تفكك الروابط الببتيدية الأخيرة لتعبر الأحماض الأمينية نحو الوريد البابي الكبدي.',
+                            color: 'border-rose-400/60 bg-rose-500/15 text-rose-200',
+                            active: true
+                        });
+                    }
+                    list.push({
+                        name: 'الامتصاص النشط عبر الخملات المعوية (Villi)',
+                        phOptimum: 'pH 7.6',
+                        target: 'نقل 90% من المغذيات للدورة الدموية',
+                        action: 'تتقلص الكتلة الغذائية بوضوح مع انتقال العناصر الغذائية المهضومة إلى خلايا الجسم.',
+                        color: 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200',
+                        active: true
+                    });
+                    return list;
+                }
+            },
+            {
+                id: 'large_intestine',
+                organId: 'organ-large_intestine',
+                title: '6. الأمعاء الغليظة (القولون) والميكروبيوم',
+                shortName: 'الأمعاء الغليظة (القولون)',
+                ph: '6.2',
+                phNumeric: 6.2,
+                phLabel: 'متعادل لحمضي خفيف (5.5 – 7.0)',
+                phExplanation: 'تخمر الألياف بواسطة البكتيريا النافعة يخفض الـ pH قليلاً',
+                phColor: 'text-purple-300',
+                progressStart: 0.72,
+                progressEnd: 1.00,
+                physicalState: 'بقايا ألياف وفضلات متماسكة جاهزة للإخراج',
+                bolusRadius: 6.5,
+                getFoodInteraction: (food, macros) => {
+                    if (macros.fiber >= 20) {
+                        return `بفضل غنى (${food.name}) بالألياف، تنشط البكتيريا النافعة (الميكروبيوم) في القولون لتخمير السيليلوز وإنتاج أحماض دهنية مفيدة وفيتامينات K و B، مع امتصاص الماء.`;
+                    }
+                    return `تم امتصاص معظم مغذيات (${food.name}) بالفعل! يقوم القولون الآن باسترداد الماء والأملاح المعدنية المتبقية وتجميع الفضلات الصلبة نحو المستقيم.`;
+                },
+                getEnzymes: (macros) => [
+                    {
+                        name: 'إنزيمات التخمير البكتيري (الميكروبيوم المعوي)',
+                        phOptimum: 'pH 5.5 – 6.8',
+                        target: 'الألياف السيليلوزية غير المهضومة',
+                        action: 'لا تفرز الأمعاء الغليظة إنزيمات هاضمة بشرية، بل تعتمد على البكتيريا النافعة لتصنيع فيتامين K و B.',
+                        color: 'border-purple-400/60 bg-purple-500/15 text-purple-200',
+                        active: true
+                    },
+                    {
+                        name: 'إعادة امتصاص الماء والإلكتروليتات',
+                        phOptimum: 'pH 6.2 – 7.0',
+                        target: 'تركيز الفضلات والحفاظ على سوائل الجسم',
+                        action: 'يمتص جدار القولون الماء المتبقي ليتحول السائل المتبقي إلى فضلات متماسكة.',
+                        color: 'border-cyan-400/50 bg-cyan-500/10 text-cyan-200',
+                        active: true
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * حالة التطبيق المركزية (State)
+         */
+        const state = {
+            selectedFood: FOOD_PRESETS[0],
+            macros: { ...FOOD_PRESETS[0].macros },
+            progress: 0,
+            isPlaying: false,
+            speedMultiplier: 1,
+            currentStageIndex: 0,
+            lastTimestamp: null,
+            particleTimer: 0
+        };
+
+        // مراجع عناصر DOM
+        const dom = {
+            foodPresetsGrid: document.getElementById('foodPresetsGrid'),
+            sliderCarbs: document.getElementById('sliderCarbs'),
+            sliderProtein: document.getElementById('sliderProtein'),
+            sliderFat: document.getElementById('sliderFat'),
+            sliderFiber: document.getElementById('sliderFiber'),
+            valCarbs: document.getElementById('valCarbs'),
+            valProtein: document.getElementById('valProtein'),
+            valFat: document.getElementById('valFat'),
+            valFiber: document.getElementById('valFiber'),
+            applyCustomBtn: document.getElementById('applyCustomBtn'),
+            selectedFoodIcon: document.getElementById('selectedFoodIcon'),
+            selectedFoodName: document.getElementById('selectedFoodName'),
+            selectedFoodSub: document.getElementById('selectedFoodSub'),
+            selectedFoodDuration: document.getElementById('selectedFoodDuration'),
+            selectedFoodDesc: document.getElementById('selectedFoodDesc'),
+            barMacroCarbs: document.getElementById('barMacroCarbs'),
+            barMacroProtein: document.getElementById('barMacroProtein'),
+            barMacroFat: document.getElementById('barMacroFat'),
+            barMacroFiber: document.getElementById('barMacroFiber'),
+            lblCarbs: document.getElementById('lblCarbs'),
+            lblProtein: document.getElementById('lblProtein'),
+            lblFat: document.getElementById('lblFat'),
+            lblFiber: document.getElementById('lblFiber'),
+            // SVG & Controls
+            digestionTrack: document.getElementById('digestionTrack'),
+            foodBolusGroup: document.getElementById('foodBolusGroup'),
+            bolusCore: document.getElementById('bolusCore'),
+            bolusOuter: document.getElementById('bolusOuter'),
+            particlesLayer: document.getElementById('particlesLayer'),
+            btnPlayPause: document.getElementById('btnPlayPause'),
+            playIcon: document.getElementById('playIcon'),
+            playText: document.getElementById('playText'),
+            btnPrevStage: document.getElementById('btnPrevStage'),
+            btnNextStage: document.getElementById('btnNextStage'),
+            btnSpeed: document.getElementById('btnSpeed'),
+            btnReset: document.getElementById('btnReset'),
+            overallProgressBar: document.getElementById('overallProgressBar'),
+            progressPercentText: document.getElementById('progressPercentText'),
+            timelineScrubber: document.getElementById('timelineScrubber'),
+            // HUD & Dashboard
+            simStatusText: document.getElementById('simStatusText'),
+            statusDot: document.getElementById('statusDot'),
+            hudOrganName: document.getElementById('hudOrganName'),
+            hudPhValue: document.getElementById('hudPhValue'),
+            hudPhType: document.getElementById('hudPhType'),
+            panelOrganTitle: document.getElementById('panelOrganTitle'),
+            panelPhBadge: document.getElementById('panelPhBadge'),
+            phIndicatorNeedle: document.getElementById('phIndicatorNeedle'),
+            phScaleExplanation: document.getElementById('phScaleExplanation'),
+            stageSpecificFoodName: document.getElementById('stageSpecificFoodName'),
+            stageFoodInteractionText: document.getElementById('stageFoodInteractionText'),
+            foodPhysicalState: document.getElementById('foodPhysicalState'),
+            activeEnzymesCount: document.getElementById('activeEnzymesCount'),
+            activeEnzymesList: document.getElementById('activeEnzymesList'),
+            // Progress bars for nutrients
+            digestedCarbsPct: document.getElementById('digestedCarbsPct'),
+            progDigestedCarbs: document.getElementById('progDigestedCarbs'),
+            digestedProteinPct: document.getElementById('digestedProteinPct'),
+            progDigestedProtein: document.getElementById('progDigestedProtein'),
+            digestedFatPct: document.getElementById('digestedFatPct'),
+            progDigestedFat: document.getElementById('progDigestedFat'),
+            absorbedWaterPct: document.getElementById('absorbedWaterPct'),
+            progAbsorbedWater: document.getElementById('progAbsorbedWater'),
+            // Modal & Download
+            btnInfoModal: document.getElementById('btnInfoModal'),
+            enzymeModal: document.getElementById('enzymeModal'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            btnDownloadHtml: document.getElementById('btnDownloadHtml')
+        };
+
+        let totalTrackLength = 0;
+
+        /**
+         * تهيئة التطبيق عند اكتمال تحميل الصفحة
+         */
+        function initApp() {
+            totalTrackLength = dom.digestionTrack.getTotalLength();
+            renderFoodPresets();
+            selectPresetFood(FOOD_PRESETS[0]);
+            bindEvents();
+            updateSimulationVisuals();
+            requestAnimationFrame(animationLoop);
+        }
+
+        /**
+         * رسم قائمة الأطعمة الجاهزة
+         */
+        function renderFoodPresets() {
+            dom.foodPresetsGrid.innerHTML = '';
+            FOOD_PRESETS.forEach(food => {
+                const btn = document.createElement('button');
+                btn.id = `food-btn-${food.id}`;
+                btn.className = `food-preset-btn w-full text-right p-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-900/70 hover:bg-slate-800/90 border-slate-700/70`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${food.icon}</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-100">${food.name}</div>
+                            <div class="text-[10px] text-slate-400">
+                                كربوهيدرات ${food.macros.carbs}% • بروتين ${food.macros.protein}% • دهون ${food.macros.fat}%
+                            </div>
+                        </div>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${food.bolusColor}"></span>
+                `;
+                btn.addEventListener('click', () => {
+                    selectPresetFood(food);
+                    resetSimulation();
+                });
+                dom.foodPresetsGrid.appendChild(btn);
+            });
+        }
+
+        /**
+         * اختيار وجبة جاهزة وتحديث الواجهة
+         */
+        function selectPresetFood(food) {
+            state.selectedFood = food;
+            state.macros = { ...food.macros };
+
+            document.querySelectorAll('.food-preset-btn').forEach(el => {
+                el.classList.remove('border-cyan-400', 'bg-cyan-950/40', 'shadow-[0_0_12px_rgba(0,245,212,0.2)]');
+                el.classList.add('border-slate-700/70', 'bg-slate-900/70');
+            });
+            const activeBtn = document.getElementById(`food-btn-${food.id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-700/70', 'bg-slate-900/70');
+                activeBtn.classList.add('border-cyan-400', 'bg-cyan-950/40', 'shadow-[0_0_12px_rgba(0,245,212,0.2)]');
+            }
+
+            dom.sliderCarbs.value = food.macros.carbs;
+            dom.sliderProtein.value = food.macros.protein;
+            dom.sliderFat.value = food.macros.fat;
+            dom.sliderFiber.value = food.macros.fiber;
+            updateSliderLabels();
+
+            updateMacroCard(food);
+            dom.bolusCore.setAttribute('fill', food.bolusColor);
+            dom.bolusOuter.setAttribute('fill', food.bolusColor + '55');
+            updateDashboardForStage(DIGESTION_STAGES[state.currentStageIndex]);
+        }
+
+        /**
+         * تحديث بطاقة التحليل الغذائي التفصيلية
+         */
+        function updateMacroCard(food) {
+            const { icon, name, dominant, duration, desc, macros } = food;
+            dom.selectedFoodIcon.textContent = icon;
+            dom.selectedFoodName.textContent = name;
+            dom.selectedFoodSub.textContent = dominant;
+            dom.selectedFoodDuration.textContent = duration;
+            dom.selectedFoodDesc.textContent = desc;
+
+            dom.barMacroCarbs.style.width = `${macros.carbs}%`;
+            dom.barMacroProtein.style.width = `${macros.protein}%`;
+            dom.barMacroFat.style.width = `${macros.fat}%`;
+            dom.barMacroFiber.style.width = `${macros.fiber}%`;
+
+            dom.lblCarbs.textContent = `${macros.carbs}%`;
+            dom.lblProtein.textContent = `${macros.protein}%`;
+            dom.lblFat.textContent = `${macros.fat}%`;
+            dom.lblFiber.textContent = `${macros.fiber}%`;
+        }
+
+        function updateSliderLabels() {
+            dom.valCarbs.textContent = `${dom.sliderCarbs.value}%`;
+            dom.valProtein.textContent = `${dom.sliderProtein.value}%`;
+            dom.valFat.textContent = `${dom.sliderFat.value}%`;
+            dom.valFiber.textContent = `${dom.sliderFiber.value}%`;
+        }
+
+        /**
+         * تطبيق تركيبة الوجبة المخصصة مع تطبيع النسب لتساوي 100%
+         */
+        function applyCustomMeal() {
+            let c = parseInt(dom.sliderCarbs.value, 10);
+            let p = parseInt(dom.sliderProtein.value, 10);
+            let f = parseInt(dom.sliderFat.value, 10);
+            let fib = parseInt(dom.sliderFiber.value, 10);
+
+            const sum = c + p + f + fib;
+            if (sum === 0) {
+                c = 100;
+            } else {
+                c = Math.round((c / sum) * 100);
+                p = Math.round((p / sum) * 100);
+                f = Math.round((f / sum) * 100);
+                fib = Math.max(0, 100 - (c + p + f));
+            }
+
+            const customMacros = { carbs: c, protein: p, fat: f, fiber: fib };
+            let color = '#00f5d4';
+            let dominantText = 'تركيبة جزيئية متوازنة';
+            let estDuration = '⏱ 3 - 4 ساعات';
+
+            if (c >= p && c >= f && c >= fib) {
+                color = '#fbbf24';
+                dominantText = 'العنصر الغالب: كربوهيدرات ونشويات';
+                estDuration = '⏱ 2 - 3 ساعات';
+            } else if (p >= c && p >= f && p >= fib) {
+                color = '#f43f5e';
+                dominantText = 'العنصر الغالب: بروتينات عالية التركيز';
+                estDuration = '⏱ 4 - 5 ساعات';
+            } else if (f >= c && f >= p && f >= fib) {
+                color = '#fde047';
+                dominantText = 'العنصر الغالب: دهون ثلاثية وزيوت';
+                estDuration = '⏱ 5 - 6 ساعات';
+            } else {
+                color = '#4ade80';
+                dominantText = 'العنصر الغالب: ألياف غذائية وماء';
+                estDuration = '⏱ 1 - 2 ساعة';
+            }
+
+            const customFoodObj = {
+                id: 'custom',
+                name: 'وجبة مخصصة من المختبر',
+                icon: '🧪',
+                dominant: dominantText,
+                duration: estDuration,
+                desc: `تركيبة مخصصة (${c}% كربوهيدرات، ${p}% بروتين، ${f}% دهون، ${fib}% ألياف) لاختبار تتابع إفراز الإنزيمات وتغير درجات الـ pH في كل محطة.`,
+                macros: customMacros,
+                bolusColor: color
+            };
+
+            state.selectedFood = customFoodObj;
+            state.macros = customMacros;
+
+            document.querySelectorAll('.food-preset-btn').forEach(el => {
+                el.classList.remove('border-cyan-400', 'bg-cyan-950/40');
+                el.classList.add('border-slate-700/70', 'bg-slate-900/70');
+            });
+
+            updateMacroCard(customFoodObj);
+            dom.bolusCore.setAttribute('fill', color);
+            dom.bolusOuter.setAttribute('fill', color + '55');
+            resetSimulation();
+        }
+
+        /**
+         * حلقة الرسوم المتحركة الرئيسية
+         */
+        function animationLoop(timestamp) {
+            if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+            const deltaSec = (timestamp - state.lastTimestamp) / 1000;
+            state.lastTimestamp = timestamp;
+
+            if (state.isPlaying) {
+                const baseSpeed = 0.036;
+                state.progress += deltaSec * baseSpeed * state.speedMultiplier;
+
+                if (state.progress >= 1) {
+                    state.progress = 1;
+                    state.isPlaying = false;
+                    updatePlayButtonUI();
+                    dom.simStatusText.textContent = 'اكتملت رحلة الهضم والامتصاص!';
+                    dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                }
+
+                updateSimulationVisuals();
+
+                state.particleTimer += deltaSec * state.speedMultiplier;
+                if (state.particleTimer > 0.14) {
+                    state.particleTimer = 0;
+                    spawnBiochemicalParticles();
+                }
+            }
+
+            requestAnimationFrame(animationLoop);
+        }
+
+        /**
+         * تحديث موقع الكتلة الغذائية، العضو النشط، ونسب التفكك الجزيئي
+         */
+        function updateSimulationVisuals() {
+            const p = Math.min(1, Math.max(0, state.progress));
+
+            const point = dom.digestionTrack.getPointAtLength(p * totalTrackLength);
+            dom.foodBolusGroup.setAttribute('transform', `translate(${point.x}, ${point.y})`);
+
+            const pctDisplay = Math.round(p * 100);
+            dom.overallProgressBar.style.width = `${pctDisplay}%`;
+            dom.progressPercentText.textContent = `${pctDisplay}%`;
+
+            let stageIdx = DIGESTION_STAGES.findIndex(s => p >= s.progressStart && p <= s.progressEnd);
+            if (stageIdx === -1) stageIdx = DIGESTION_STAGES.length - 1;
+
+            const currentStage = DIGESTION_STAGES[stageIdx];
+
+            const targetRadius = currentStage.bolusRadius;
+            dom.bolusCore.setAttribute('r', targetRadius);
+            dom.bolusOuter.setAttribute('r', targetRadius + 4.5);
+
+            if (p > 0.72) {
+                dom.bolusCore.setAttribute('fill', '#92400e');
+                dom.bolusOuter.setAttribute('fill', 'rgba(146, 64, 14, 0.35)');
+            } else {
+                dom.bolusCore.setAttribute('fill', state.selectedFood.bolusColor);
+                dom.bolusOuter.setAttribute('fill', state.selectedFood.bolusColor + '55');
+            }
+
+            if (stageIdx !== state.currentStageIndex) {
+                state.currentStageIndex = stageIdx;
+                updateDashboardForStage(currentStage);
+            }
+
+            updateNutrientBreakdownProgress(p);
+        }
+
+        /**
+         * حساب نسب تفكك الكربوهيدرات والبروتينات والدهون بناءً على موقع الطعام
+         */
+        function updateNutrientBreakdownProgress(p) {
+            let carbDig = 0;
+            if (p <= 0.19) {
+                carbDig = (p / 0.19) * 18;
+            } else if (p < 0.34) {
+                carbDig = 18;
+            } else if (p <= 0.70) {
+                carbDig = 18 + ((p - 0.34) / 0.36) * 82;
+            } else {
+                carbDig = 100;
+            }
+
+            let protDig = 0;
+            if (p >= 0.19 && p <= 0.34) {
+                protDig = ((p - 0.19) / 0.15) * 35;
+            } else if (p > 0.34 && p <= 0.70) {
+                protDig = 35 + ((p - 0.34) / 0.36) * 65;
+            } else if (p > 0.70) {
+                protDig = 100;
+            }
+
+            let fatDig = 0;
+            if (p >= 0.22 && p <= 0.34) {
+                fatDig = ((p - 0.22) / 0.12) * 8;
+            } else if (p > 0.34 && p <= 0.72) {
+                fatDig = 8 + ((p - 0.34) / 0.38) * 92;
+            } else if (p > 0.72) {
+                fatDig = 100;
+            }
+
+            let waterAbs = 0;
+            if (p >= 0.45 && p <= 0.72) {
+                waterAbs = ((p - 0.45) / 0.27) * 25;
+            } else if (p > 0.72) {
+                waterAbs = 25 + ((p - 0.72) / 0.28) * 75;
+            }
+
+            const cPct = state.macros.carbs > 0 ? Math.round(carbDig) : 0;
+            const pPct = state.macros.protein > 0 ? Math.round(protDig) : 0;
+            const fPct = state.macros.fat > 0 ? Math.round(fatDig) : 0;
+            const wPct = Math.round(waterAbs);
+
+            dom.digestedCarbsPct.textContent = state.macros.carbs > 0 ? `${cPct}%` : 'لا يوجد';
+            dom.progDigestedCarbs.style.width = `${cPct}%`;
+
+            dom.digestedProteinPct.textContent = state.macros.protein > 0 ? `${pPct}%` : 'لا يوجد';
+            dom.progDigestedProtein.style.width = `${pPct}%`;
+
+            dom.digestedFatPct.textContent = state.macros.fat > 0 ? `${fPct}%` : 'لا يوجد';
+            dom.progDigestedFat.style.width = `${fPct}%`;
+
+            dom.absorbedWaterPct.textContent = `${wPct}%`;
+            dom.progAbsorbedWater.style.width = `${wPct}%`;
+        }
+
+        /**
+         * تحديث لوحة المعلومات البيولوجية ومقياس الـ pH والإنزيمات عند دخول مرحلة جديدة
+         */
+        function updateDashboardForStage(stage) {
+            document.querySelectorAll('.organ-group').forEach(g => {
+                g.classList.remove('organ-active', 'pulse-organ');
+            });
+            const activeOrganEl = document.getElementById(stage.organId);
+            if (activeOrganEl) {
+                activeOrganEl.classList.add('organ-active', 'pulse-organ');
+            }
+            if (stage.id === 'duodenum') {
+                document.getElementById('organ-pancreas')?.classList.add('organ-active', 'pulse-organ');
+            }
+
+            dom.hudOrganName.textContent = stage.shortName;
+            dom.hudPhValue.textContent = stage.ph;
+            dom.hudPhType.textContent = stage.phLabel;
+
+            dom.panelOrganTitle.textContent = stage.title;
+            dom.panelPhBadge.textContent = `pH ${stage.ph}`;
+            dom.panelPhBadge.className = `text-sm font-mono font-extrabold ${stage.phColor}`;
+
+            // تحديث مؤشر مقياس الـ pH البصري (1 إلى 14) من اليمين لليسار (RTL)
+            const phRatio = Math.min(1, Math.max(0, (stage.phNumeric - 1) / 13));
+            dom.phIndicatorNeedle.style.right = `calc(${phRatio * 100}% - 7px)`;
+            dom.phScaleExplanation.textContent = stage.phExplanation;
+
+            // تحديث الشرح المخصص لما يحدث للطعام المختار في هذه المحطة
+            dom.stageSpecificFoodName.textContent = state.selectedFood.name;
+            dom.stageFoodInteractionText.textContent = stage.getFoodInteraction(state.selectedFood, state.macros);
+            dom.foodPhysicalState.textContent = stage.physicalState;
+
+            // تحديث قائمة الإنزيمات النشطة مع عرض درجة الـ pH المثلى لكل إنزيم
+            const enzymes = stage.getEnzymes(state.macros);
+            const activeCount = enzymes.filter(e => e.active).length;
+            dom.activeEnzymesCount.textContent = `${activeCount} نشط`;
+
+            dom.activeEnzymesList.innerHTML = '';
+            enzymes.forEach(enz => {
+                const card = document.createElement('div');
+                card.className = `p-2.5 rounded-xl border ${enz.color} transition`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="font-bold text-xs">${enz.name}</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950/75 border border-white/15 shrink-0">${enz.phOptimum}</span>
+                    </div>
+                    <div class="text-[10.5px] font-semibold text-white/90 mb-0.5">🎯 الوظيفة: ${enz.target}</div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${enz.action}</p>
+                `;
+                dom.activeEnzymesList.appendChild(card);
+            });
+        }
+
+        /**
+         * توليد قطرات الإنزيمات والعصارات المتدفقة من الغدد نحو مسار الطعام
+         */
+        function spawnBiochemicalParticles() {
+            const p = state.progress;
+            const point = dom.digestionTrack.getPointAtLength(p * totalTrackLength);
+            const svgNS = 'http://www.w3.org/2000/svg';
+
+            const isAbsorbing = (p >= 0.46 && p <= 0.72);
+            const isDuodenum = (p >= 0.34 && p < 0.46);
+            const particle = document.createElementNS(svgNS, 'circle');
+
+            let startX, startY, endX, endY, pColor;
+
+            if (isDuodenum) {
+                // تدفق قطرات العصارة الصفراوية (أخضر) وإنزيمات البنكرياس (أصفر) نحو الاثني عشر
+                const fromGallbladder = Math.random() > 0.5;
+                startX = fromGallbladder ? 180 : 256;
+                startY = fromGallbladder ? 260 : 292;
+                endX = point.x;
+                endY = point.y;
+                pColor = fromGallbladder ? '#10b981' : '#fcd34d';
+            } else if (isAbsorbing) {
+                // جزيئات المغذيات الممتصة من الأمعاء الدقيقة نحو الشعيرات الدموية
+                const angle = Math.random() * Math.PI * 2;
+                startX = point.x + Math.cos(angle) * 4;
+                startY = point.y + Math.sin(angle) * 4;
+                endX = point.x + Math.cos(angle) * 30;
+                endY = point.y + Math.sin(angle) * 30;
+                pColor = '#fb7185';
+            } else {
+                // جزيئات الإنزيمات المهاجمة للكتلة الغذائية
+                const angle = Math.random() * Math.PI * 2;
+                startX = point.x + Math.cos(angle) * 20;
+                startY = point.y + Math.sin(angle) * 20;
+                endX = point.x;
+                endY = point.y;
+                pColor = '#00f5d4';
+            }
+
+            particle.setAttribute('cx', startX);
+            particle.setAttribute('cy', startY);
+            particle.setAttribute('r', '2.3');
+            particle.setAttribute('fill', pColor);
+            particle.setAttribute('opacity', '0.95');
+
+            dom.particlesLayer.appendChild(particle);
+
+            const anim = particle.animate([
+                { transform: 'translate(0px, 0px)', opacity: 0.95 },
+                { transform: `translate(${endX - startX}px, ${endY - startY}px)`, opacity: 0 }
+            ], {
+                duration: 650,
+                easing: 'ease-out'
+            });
+
+            anim.onfinish = () => {
+                if (particle.parentNode) particle.parentNode.removeChild(particle);
+            };
+        }
+
+        function updatePlayButtonUI() {
+            if (state.isPlaying) {
+                dom.playIcon.textContent = '⏸';
+                dom.playText.textContent = 'إيقاف مؤقت';
+                dom.simStatusText.textContent = 'جاري تتبع الهضم الإنزيمي...';
+                dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+            } else {
+                dom.playIcon.textContent = '▶';
+                dom.playText.textContent = state.progress > 0 && state.progress < 1 ? 'استكمال الرحلة' : 'ابدأ رحلة الهضم';
+                if (state.progress === 0) {
+                    dom.simStatusText.textContent = 'جاهز لاستقبال الطعام';
+                    dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse';
+                }
+            }
+        }
+
+        function resetSimulation() {
+            state.isPlaying = false;
+            state.progress = 0;
+            state.currentStageIndex = 0;
+            updatePlayButtonUI();
+            updateSimulationVisuals();
+            updateDashboardForStage(DIGESTION_STAGES[0]);
+        }
+
+        /**
+         * ربط جميع الأحداث التفاعلية وزر تحميل ملف index.html لرفعه على GitHub
+         */
+        function bindEvents() {
+            dom.btnPlayPause.addEventListener('click', () => {
+                if (state.progress >= 1) {
+                    state.progress = 0;
+                }
+                state.isPlaying = !state.isPlaying;
+                updatePlayButtonUI();
+            });
+
+            dom.btnPrevStage.addEventListener('click', () => {
+                state.isPlaying = false;
+                updatePlayButtonUI();
+                const prevIdx = Math.max(0, state.currentStageIndex - 1);
+                state.progress = DIGESTION_STAGES[prevIdx].progressStart + 0.01;
+                updateSimulationVisuals();
+            });
+
+            dom.btnNextStage.addEventListener('click', () => {
+                state.isPlaying = false;
+                updatePlayButtonUI();
+                const nextIdx = Math.min(DIGESTION_STAGES.length - 1, state.currentStageIndex + 1);
+                state.progress = DIGESTION_STAGES[nextIdx].progressStart + 0.01;
+                updateSimulationVisuals();
+            });
+
+            dom.btnSpeed.addEventListener('click', () => {
+                if (state.speedMultiplier === 1) state.speedMultiplier = 2;
+                else if (state.speedMultiplier === 2) state.speedMultiplier = 3;
+                else state.speedMultiplier = 1;
+                dom.btnSpeed.textContent = `${state.speedMultiplier}x`;
+            });
+
+            dom.btnReset.addEventListener('click', resetSimulation);
+
+            dom.timelineScrubber.addEventListener('click', (e) => {
+                const rect = dom.timelineScrubber.getBoundingClientRect();
+                const clickXFromRight = rect.right - e.clientX;
+                const ratio = Math.min(1, Math.max(0, clickXFromRight / rect.width));
+                state.progress = ratio;
+                updateSimulationVisuals();
+            });
+
+            document.querySelectorAll('.organ-group').forEach(group => {
+                group.addEventListener('click', () => {
+                    const organKey = group.getAttribute('data-organ');
+                    let targetStage = DIGESTION_STAGES.find(s => s.id === organKey);
+                    if (organKey === 'liver' || organKey === 'pancreas') {
+                        targetStage = DIGESTION_STAGES.find(s => s.id === 'duodenum');
+                    }
+                    if (targetStage) {
+                        state.isPlaying = false;
+                        updatePlayButtonUI();
+                        state.progress = targetStage.progressStart + 0.01;
+                        updateSimulationVisuals();
+                    }
+                });
+            });
+
+            [dom.sliderCarbs, dom.sliderProtein, dom.sliderFat, dom.sliderFiber].forEach(slider => {
+                slider.addEventListener('input', updateSliderLabels);
+            });
+            dom.applyCustomBtn.addEventListener('click', applyCustomMeal);
+
+            dom.btnInfoModal.addEventListener('click', () => {
+                dom.enzymeModal.classList.remove('hidden');
+                dom.enzymeModal.classList.add('flex');
+            });
+            dom.closeModalBtn.addEventListener('click', () => {
+                dom.enzymeModal.classList.add('hidden');
+                dom.enzymeModal.classList.remove('flex');
+            });
+            dom.enzymeModal.addEventListener('click', (e) => {
+                if (e.target === dom.enzymeModal) {
+                    dom.enzymeModal.classList.add('hidden');
+                    dom.enzymeModal.classList.remove('flex');
+                }
+            });
+
+            // زر تحميل الصفحة كملف index.html جاهز للنشر على GitHub Pages
+            dom.btnDownloadHtml.addEventListener('click', () => {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+
+</body></html>

@@ -2610,5 +2610,360 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
+<!-- Monomer Modal -->
+<div id="monomerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target === this) closeMonomerModal()">
+  <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 border border-cyan-500/30 shadow-2xl relative">
+    <button onclick="closeMonomerModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">✕</button>
+    <div id="monomerModalContent"></div>
+  </div>
+</div>
+       const MONOMER_DATA = {
+  carbs: {
+    badge: 'الوحدة الأولية للكربوهيدرات',
+    title: 'الجلوكوز (Glucose — C₆H₁₂O₆)',
+    polymerName: 'النشا / الجليكوجين (سلاسل جلوكوز مرتبطة)',
+    bondType: 'روابط جليكوسيدية (Glycosidic Bonds)',
+    enzymes: 'الأميليز اللعابي (pH ~6.8) ← الأميليز البنكرياسي (pH ~8.0) ← المالتيز واللاكتيز والسكريز على الزغابات',
+    absorption: 'يُمتص عبر الخلايا الطلائية للزغابات المعوية (عبر ناقلات SGLT1 و GLUT2) إلى الشعيرات الدموية ثم الوريد البابي إلى الكبد.',
+    formula: 'C₆H₁₂O₆',
+    summary: 'الجلوكوز هو سكر أحادي سداسي الكربون يمثل المصدر الأسرع للطاقة الخلوية (ATP) بعد تكسير السلاسل المعقدة إلى وحدات مفردة.',
+    svg: `
+      <svg viewBox="0 0 560 195" class="w-full h-auto rounded-2xl bg-slate-950/80 border border-slate-800 p-2">
+        <text x="20" y="24" fill="#94a3b8" font-size="12" font-weight="bold">قبل الهضم: سلسلة نشا متعددة (روابط جليكوسيدية)</text>
+        <polygon points="55,48 80,36 105,48 100,76 60,76" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="80" y="61" text-anchor="middle" fill="#e0f2fe" font-size="10">جلوكوز</text>
+        <line x1="105" y1="56" x2="132" y2="56" stroke="#f59e0b" stroke-width="2.5"/>
+        <polygon points="132,48 157,36 182,48 177,76 137,76" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="157" y="61" text-anchor="middle" fill="#e0f2fe" font-size="10">جلوكوز</text>
+        <line x1="182" y1="56" x2="209" y2="56" stroke="#f59e0b" stroke-width="2.5"/>
+        <polygon points="209,48 234,36 259,48 254,76 214,76" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="234" y="61" text-anchor="middle" fill="#e0f2fe" font-size="10">جلوكوز</text>
 
+        <path d="M 285 60 L 325 60" stroke="#34d399" stroke-width="3" marker-end="url(#arrowGreen)"/>
+        <defs>
+          <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#34d399"/>
+          </marker>
+        </defs>
+
+        <text x="345" y="24" fill="#34d399" font-size="12" font-weight="bold">الوحدة الأولية: جلوكوز حر (Monomer)</text>
+        <polygon points="395,95 430,72 465,95 456,138 404,138" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5"/>
+        <circle cx="430" cy="72" r="6" fill="#38bdf8"/>
+        <text x="430" y="63" text-anchor="middle" fill="#7dd3fc" font-size="10">O</text>
+        <text x="430" y="112" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="bold">C₆H₁₂O₆</text>
+        <text x="372" y="100" fill="#cbd5e1" font-size="9">HO-</text>
+        <text x="468" y="100" fill="#cbd5e1" font-size="9">-OH</text>
+        <text x="430" y="156" text-anchor="middle" fill="#94a3b8" font-size="10">حلقة سداسية جاهزة للامتصاص المباشر</text>
+      </svg>
+    `
+  },
+  protein: {
+    badge: 'الوحدة الأولية للبروتينات',
+    title: 'الحمض الأميني (Amino Acid)',
+    polymerName: 'سلاسل البولي ببتيد والبروتينات المعقدة',
+    bondType: 'روابط ببتيدية (Peptide Bonds — -CO-NH-)',
+    enzymes: 'البيبسين في المعدة (pH ~2.0) ← التربسين والكيموتربسين في الأمعاء (pH ~8.0) ← الببتيديز إلى أحماض أمينية',
+    absorption: 'تُمتص الأحماض الأمينية الحرة عبر الزغابات المعوية بالنقل النشط إلى الدم لتُستخدم في بناء بروتينات الجسم والإنزيمات.',
+    formula: 'H₂N–CHR–COOH',
+    summary: 'يتكون الحمض الأميني من ذرة كربون مركزية (α-Carbon) تتصل بمجموعة أمين (-NH₂)، ومجموعة كربوكسيل (-COOH)، وذرة هيدروجين، ومجموعة جانبية مميزة (R).',
+    svg: `
+      <svg viewBox="0 0 560 195" class="w-full h-auto rounded-2xl bg-slate-950/80 border border-slate-800 p-2">
+        <text x="20" y="24" fill="#94a3b8" font-size="12" font-weight="bold">قبل الهضم: سلسلة ببتيدية متصلة</text>
+        <rect x="28" y="45" width="76" height="32" rx="8" fill="rgba(244,63,94,0.18)" stroke="#fb7185" stroke-width="1.8"/>
+        <text x="66" y="65" text-anchor="middle" fill="#ffe4e6" font-size="10">حمض أميني 1</text>
+        <line x1="104" y1="61" x2="128" y2="61" stroke="#fbbf24" stroke-width="2.5"/>
+        <rect x="128" y="45" width="76" height="32" rx="8" fill="rgba(244,63,94,0.18)" stroke="#fb7185" stroke-width="1.8"/>
+        <text x="166" y="65" text-anchor="middle" fill="#ffe4e6" font-size="10">حمض أميني 2</text>
+        <line x1="204" y1="61" x2="228" y2="61" stroke="#fbbf24" stroke-width="2.5"/>
+        <rect x="228" y="45" width="76" height="32" rx="8" fill="rgba(244,63,94,0.18)" stroke="#fb7185" stroke-width="1.8"/>
+        <text x="266" y="65" text-anchor="middle" fill="#ffe4e6" font-size="10">حمض أميني 3</text>
+
+        <text x="335" y="24" fill="#fb7185" font-size="12" font-weight="bold">الوحدة الأولية: حمض أميني منفرد</text>
+        <circle cx="430" cy="102" r="22" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" stroke-width="2.2"/>
+        <text x="430" y="106" text-anchor="middle" fill="#fff1f2" font-size="12" font-weight="bold">Cα</text>
+
+        <line x1="408" y1="102" x2="372" y2="102" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="310" y="88" width="62" height="28" rx="6" fill="rgba(56,189,248,0.15)" stroke="#38bdf8"/>
+        <text x="341" y="106" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">-NH₂</text>
+
+        <line x1="452" y1="102" x2="486" y2="102" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="486" y="88" width="64" height="28" rx="6" fill="rgba(52,211,153,0.15)" stroke="#34d399"/>
+        <text x="518" y="106" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="bold">-COOH</text>
+
+        <line x1="430" y1="80" x2="430" y2="56" stroke="#94a3b8" stroke-width="2"/>
+        <text x="430" y="50" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="bold">-H</text>
+
+        <line x1="430" y1="124" x2="430" y2="148" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="404" y="148" width="52" height="26" rx="6" fill="rgba(251,191,36,0.18)" stroke="#fbbf24"/>
+        <text x="430" y="165" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="bold">R</text>
+      </svg>
+    `
+  },
+  fats: {
+    badge: 'الوحدات الأولية للدهون',
+    title: 'أحماض دهنية + جليسرول (Fatty Acids + Glycerol)',
+    polymerName: 'الدهون الثلاثية (Triglycerides)',
+    bondType: 'روابط إسترية (Ester Bonds)',
+    enzymes: 'العصارة الصفراوية تستحلب الدهون (pH ~7.8–8.5) ← إنزيم الليبيز البنكرياسي يفككها إلى أحماض دهنية وجليسرول',
+    absorption: 'تُمتص داخل الزغابات المعوية وتُعاد تجميعها داخل الخلايا ثم تدخل الأوعية اللبنية (Lacteals) والجهاز اللمفاوي.',
+    formula: 'Glycerol + 3 Fatty Acids',
+    summary: 'عند هضم الدهون الثلاثية بواسطة الليبيز، تنفصل السلاسل الدهنية الثلاث عن هيكل الجليسرول لتصبح قابلة للعبور والامتصاص.',
+    svg: `
+      <svg viewBox="0 0 560 195" class="w-full h-auto rounded-2xl bg-slate-950/80 border border-slate-800 p-2">
+        <text x="20" y="24" fill="#94a3b8" font-size="12" font-weight="bold">قبل الهضم: دهن ثلاثي (Triglyceride)</text>
+        <rect x="35" y="55" width="54" height="95" rx="10" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="2"/>
+        <text x="62" y="106" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="bold">جليسرول</text>
+        <line x1="89" y1="72" x2="125" y2="72" stroke="#f59e0b" stroke-width="2"/>
+        <line x1="89" y1="102" x2="125" y2="102" stroke="#f59e0b" stroke-width="2"/>
+        <line x1="89" y1="132" x2="125" y2="132" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M125 72 Q165 55 215 72" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <path d="M125 102 Q165 85 215 102" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <path d="M125 132 Q165 115 215 132" fill="none" stroke="#38bdf8" stroke-width="3"/>
+
+        <text x="325" y="24" fill="#fbbf24" font-size="12" font-weight="bold">بعد الهضم بالليبيز: الوحدات الأولية</text>
+        <rect x="315" y="75" width="64" height="72" rx="10" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="2"/>
+        <text x="347" y="114" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="bold">جليسرول</text>
+
+        <path d="M405 62 Q455 46 525 62" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <text x="465" y="48" text-anchor="middle" fill="#7dd3fc" font-size="10">حمض دهني 1</text>
+
+        <path d="M405 105 Q455 89 525 105" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <text x="465" y="91" text-anchor="middle" fill="#7dd3fc" font-size="10">حمض دهني 2</text>
+
+        <path d="M405 148 Q455 132 525 148" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <text x="465" y="134" text-anchor="middle" fill="#7dd3fc" font-size="10">حمض دهني 3</text>
+      </svg>
+    `
+  }
+};
+
+function openMonomerModal(type) {
+  const data = MONOMER_DATA[type];
+  if (!data) return;
+  const modal = document.getElementById('monomerModal');
+  const content = document.getElementById('monomerModalContent');
+  content.innerHTML = `
+    <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-2">
+      ${data.badge}
+    </div>
+    <h3 class="text-xl font-bold text-white mb-1">${data.title}</h3>
+    <p class="text-xs text-slate-400 mb-4">${data.summary}</p>
+    <div class="mb-4">${data.svg}</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+        <div class="text-slate-400 mb-1">الشكل المعقد والرابطة:</div>
+        <div class="text-white font-semibold">${data.polymerName}</div>
+        <div class="text-amber-300 mt-1">${data.bondType}</div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+        <div class="text-slate-400 mb-1">الصيغة / التركيب الأساسي:</div>
+        <div class="text-emerald-300 font-bold text-sm" dir="ltr">${data.formula}</div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 md:col-span-2">
+        <div class="text-slate-400 mb-1">الإنزيمات المسؤولة عن التكسير:</div>
+        <div class="text-cyan-200 leading-relaxed">${data.enzymes}</div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 md:col-span-2">
+        <div class="text-slate-400 mb-1">آلية الامتصاص:</div>
+        <div class="text-slate-200 leading-relaxed">${data.absorption}</div>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeMonomerModal() {
+  const modal = document.getElementById('monomerModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+} 
+       <div class="grid grid-cols-3 gap-2 mt-3">
+  <button onclick="openMonomerModal('carbs')" class="py-2 px-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-bold transition">
+    وحدة الكربوهيدرات
+  </button>
+  <button onclick="openMonomerModal('protein')" class="py-2 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition">
+    وحدة البروتين
+  </button>
+  <button onclick="openMonomerModal('fats')" class="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition">
+    وحدة الدهون
+  </button>
+</div> 
+        <!-- Mechanical vs Chemical Digestion Modal -->
+<div id="digestionModeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target === this) closeDigestionModeModal()">
+  <div class="glass-panel rounded-3xl max-w-3xl w-full p-6 border border-emerald-500/30 shadow-2xl relative max-h-[88vh] overflow-y-auto">
+    <button onclick="closeDigestionModeModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">✕</button>
+    <div id="digestionModeContent"></div>
+  </div>
+</div>
+        <button onclick="openDigestionModeModal()" class="py-2.5 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition flex items-center gap-2">
+  <span>ميكانيكي vs كيميائي حسب العضو</span>
+</button>
+        const DIGESTION_MODES_BY_ORGAN = [
+  {
+    organ: 'الفم (Mouth)',
+    ph: 'pH ~6.5 – 7.4',
+    mechanical: 'تقطيع وطحن الطعام بالأسنان (المضغ) وتقليبه باللسان لتكوين اللقمة الغذائية (Bolus) وزيادة مساحة السطح المعرض للإنزيمات.',
+    chemical: 'إفراز اللعاب من الغدد اللعابية واحتوائه على إنزيم الأميليز اللعابي (Ptyalin) الذي يبدأ بتفكيك النشا إلى مالتوز ودكسترينات.'
+  },
+  {
+    organ: 'المريء (Esophagus)',
+    ph: 'pH ~6.0 – 7.0',
+    mechanical: 'الحركة الدودية (Peristalsis) — انقباضات عضلية متتالية لدفع اللقمة الغذائية نحو المعدة دون حدوث هضم إنزيمي يُذكر.',
+    chemical: 'لا يوجد هضم كيميائي أساسي؛ يقتصر دور المخاط على تسهيل الانزلاق وحماية البطانة (قد يستمر عمل الأميليز اللعابي لفترة وجيزة في مركز اللقمة قبل وصول الحمض).'
+  },
+  {
+    organ: 'المعدة (Stomach)',
+    ph: 'pH ~1.5 – 3.5 (شديد الحموضة)',
+    mechanical: 'انقباضات عضلات جدار المعدة الثلاثي الطبقات لخض وعجن الطعام وتحويله إلى سائل كثيف يُسمى الكيموس (Chyme).',
+    chemical: 'إفراز حمض الهيدروكلوريك (HCl) لتنشيط البيبسينوجين إلى البيبسين (Pepsin) الذي يبدأ هضم البروتينات إلى ببتيدات أصغر.'
+  },
+  {
+    organ: 'الأمعاء الدقيقة — الاثني عشر والصائم (Small Intestine)',
+    ph: 'pH ~7.5 – 8.5 (قلوي خفيف)',
+    mechanical: 'الحركة التجزئية (Segmentation) لخلط الكيموس بالعصارات، واستحلاب الدهون بواسطة أملاح الصفراء (Emulsification) لتقسيمها إلى قطيرات دقيقة.',
+    chemical: 'إتمام الهضم الكيميائي للكربوهيدرات (بالأميليز البنكرياسي وإنزيمات الفرشاة الحافية)، والبروتينات (بالتربسين والكيموتربسين والببتيديز)، والدهون (بالليبيز إلى أحماض دهنية وجليسرول).'
+  },
+  {
+    organ: 'الأمعاء الغليظة (Large Intestine)',
+    ph: 'pH ~5.5 – 7.0',
+    mechanical: 'حركات دودية بطيئة وحركات خلط لدفع الفضلات غير المهضومة وإعادة امتصاص الماء والأملاح المعدنية لتكوين البراز.',
+    chemical: 'لا توجد إنزيمات هاضمة تفرزها الأمعاء الغليظة نفسها، لكن بكتيريا القولون النافعة تخمّر الألياف المتبقية وتنتج غازات وبعض الأحماض الدهنية قصيرة السلسلة وفيتامين K.'
+  }
+];
+
+function openDigestionModeModal() {
+  const modal = document.getElementById('digestionModeModal');
+  const container = document.getElementById('digestionModeContent');
+  if (!modal || !container) return;
+
+  const cardsHtml = DIGESTION_MODES_BY_ORGAN.map(item => `
+    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+        <h4 class="text-sm font-bold text-white">${item.organ}</h4>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${item.ph}</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
+          <div class="font-bold text-amber-300 mb-1">الهضم الميكانيكي (فيزيائي / حركي)</div>
+          <p class="text-slate-200 leading-relaxed">${item.mechanical}</p>
+        </div>
+        <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3">
+          <div class="font-bold text-emerald-300 mb-1">الهضم الكيميائي (إنزيمي / كيميائي)</div>
+          <p class="text-slate-200 leading-relaxed">${item.chemical}</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  container.innerHTML = `
+    <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-2">
+      مقارنة تشريحية ووظيفية
+    </div>
+    <h3 class="text-xl font-bold text-white mb-1">الهضم الميكانيكي مقابل الهضم الكيميائي في كل عضو</h3>
+    <p class="text-xs text-slate-400 mb-4">
+      يعتمد الهضم الميكانيكي على الحركة والطحن لزيادة مساحة السطح، بينما يعتمد الهضم الكيميائي على الإنزيمات وحموضة الوسط (pH) لتفكيك الروابط الكيميائية إلى وحدات أولية.
+    </p>
+    <div class="space-y-3">
+      ${cardsHtml}
+    </div>
+  `;
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeDigestionModeModal() {
+  const modal = document.getElementById('digestionModeModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+       <button id="soundToggleBtn" onclick="toggleSoundEffects()" class="py-2.5 px-4 rounded-2xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 text-xs font-bold transition flex items-center gap-2">
+  <span id="soundIcon">🔊</span>
+  <span id="soundLabel">الصوت: مفعل</span>
+</button> 
+      const DigestAudio = {
+  ctx: null,
+  enabled: true,
+
+  ensureContext() {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      this.ctx = new AudioContextClass();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  },
+
+  playTone({ freq = 440, endFreq = null, duration = 0.14, type = 'sine', gain = 0.08, delay = 0 }) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+    }
+
+    gainNode.gain.setValueAtTime(0.0001, now);
+    gainNode.gain.linearRampToValueAtTime(gain, now + 0.015);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  },
+
+  // صوت عند بدء الهضم أو المضغ
+  playStartDigestion() {
+    this.playTone({ freq: 240, endFreq: 340, duration: 0.12, type: 'triangle', gain: 0.07, delay: 0 });
+    this.playTone({ freq: 340, endFreq: 460, duration: 0.14, type: 'sine', gain: 0.07, delay: 0.11 });
+  },
+
+  // صوت انتقال الطعام بين الأعضاء
+  playOrganStep(organIndex = 0) {
+    const baseFreq = 260 + organIndex * 55;
+    this.playTone({ freq: baseFreq, endFreq: baseFreq * 1.18, duration: 0.13, type: 'sine', gain: 0.06 });
+  },
+
+  // صوت تنشيط إنزيم أو فتح نافذة علمية
+  playEnzymeActivate() {
+    this.playTone({ freq: 520, endFreq: 680, duration: 0.09, type: 'sine', gain: 0.05, delay: 0 });
+    this.playTone({ freq: 680, endFreq: 840, duration: 0.11, type: 'triangle', gain: 0.05, delay: 0.08 });
+  },
+
+  // صوت اكتمال الرحلة
+  playComplete() {
+    this.playTone({ freq: 440, duration: 0.12, type: 'sine', gain: 0.06, delay: 0 });
+    this.playTone({ freq: 554.37, duration: 0.12, type: 'sine', gain: 0.06, delay: 0.11 });
+    this.playTone({ freq: 659.25, duration: 0.22, type: 'sine', gain: 0.07, delay: 0.22 });
+  }
+};
+
+function toggleSoundEffects() {
+  DigestAudio.enabled = !DigestAudio.enabled;
+  const iconEl = document.getElementById('soundIcon');
+  const labelEl = document.getElementById('soundLabel');
+
+  if (DigestAudio.enabled) {
+    DigestAudio.ensureContext();
+    DigestAudio.playEnzymeActivate();
+    if (iconEl) iconEl.textContent = '🔊';
+    if (labelEl) labelEl.textContent = 'الصوت: مفعل';
+  } else {
+    if (iconEl) iconEl.textContent = '🔇';
+    if (labelEl) labelEl.textContent = 'الصوت: مكتوم';
+  }
+}  
 </body></html>
